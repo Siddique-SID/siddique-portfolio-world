@@ -1,107 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Siddique Sayed — AI Engineer · Playable portfolio</title>
-<meta name="description" content="Siddique Sayed, AI Engineer. A playable portfolio that starts on The Necklace, a bay promenade, at dusk.">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Siddique Sayed — AI Engineer</title>
+<meta name="description" content="Siddique Sayed, AI Engineer. Scroll through his journey from Mumbai to Liverpool.">
+<link rel="stylesheet" href="/src/scroll/scroll.css">
 </head>
 <body>
-<canvas id="world" tabindex="0" aria-label="Playable 3D scene: The Necklace at dusk"></canvas>
+<canvas id="gl"></canvas>
 
-<header id="nameplate">
-  <div class="kicker">The Necklace · bay promenade</div>
-  <h1>Siddique Sayed</h1>
-  <div class="role">AI Engineer</div>
-  <div class="roles2">Full Stack Engineer · Software Engineer</div>
+<!-- start screen -->
+<section id="intro">
+  <div class="intro-in">
+    <p class="kicker">Mumbai → Liverpool</p>
+    <h1>Siddique Sayed</h1>
+    <p class="role">AI Engineer <span>· Full Stack Engineer · Software Engineer</span></p>
+    <button id="start" disabled><span id="start-label">Loading <b id="load-pct">0</b>%</span></button>
+    <p class="hint">Best with sound on · scroll, swipe or use the arrow keys</p>
+  </div>
+</section>
+
+<!-- in-world titles -->
+<div id="titles" aria-live="polite">
+  <div class="title t-name"><h2>Siddique&nbsp;Sayed</h2><p>AI Engineer</p></div>
+  <div class="title t-place"><p class="small">Chapter one</p><h2>Mumbai</h2><p>Marine Drive at sunrise</p></div>
+</div>
+
+<!-- glass card -->
+<article id="card" class="card" hidden>
+  <p class="small" id="card-kicker"></p>
+  <h3 id="card-title"></h3>
+  <div id="card-body"></div>
+  <div class="card-actions" id="card-actions"></div>
+</article>
+
+<!-- chrome -->
+<header id="hud">
+  <a class="brand" href="./">Siddique Sayed <span>AI Engineer</span></a>
+  <nav>
+    <a class="btn primary" href="./play.html?projects=1">View projects</a>
+    <button class="btn" id="btn-sound" aria-pressed="true">Sound on</button>
+    <a class="btn" href="./play.html">Free roam</a>
+  </nav>
 </header>
+<div id="progress"><i id="progress-bar"></i><span id="chapter-label">Mumbai</span></div>
+<p id="scroll-cue">Scroll to drive</p>
 
-<button id="btn-projects" aria-haspopup="dialog" aria-controls="panel-projects">
-  <span class="t">View projects →</span><span class="s">Skip the walk · press P</span>
-</button>
-<button id="btn-sound" aria-pressed="true">Sound: on</button>
-<button id="btn-look" aria-pressed="true">Comic look: on · C</button>
-<button id="btn-time">Time: dusk · T</button>
-<button id="btn-weather" aria-pressed="false">Weather: clear · R</button>
-<button id="btn-skip">Skip to Riverlight Docks ⏭</button>
-<div id="cab" aria-hidden="true"></div>
-<div id="wipe" aria-hidden="true"><div class="cap" id="wipe-cap"></div></div>
-
-<div id="objective" aria-live="polite"><span class="dot"></span><span id="obj-text">Follow the lights to <b>Departures</b></span></div>
-<div id="sfx" aria-hidden="true"></div>
-<div id="toast" aria-live="polite"><div class="b" id="toast-b"></div><div class="a" id="toast-a"></div></div>
-<button id="btn-interact"><kbd>E</kbd><span id="interact-label">Interact</span></button>
-<div id="hint">
-  <kbd>W A S D</kbd> / arrows move · <kbd>Shift</kbd> run · <kbd>Q</kbd> wave<br>
-  <kbd>E</kbd> interact · scroll to stroll · drag to look<br><kbd>P</kbd> projects · <kbd>T</kbd> time · <kbd>R</kbd> rain · <kbd>C</kbd> comic look
-</div>
-<div id="standin">Stand-in character · likeness pending photo reference</div>
-
-<div id="touch">
-  <div id="joy"><div id="joy-knob"></div></div>
-  <div id="joy-ghost">Drag on the left to walk · right side to look</div>
-  <button class="tbtn" id="btn-wave">Wave</button>
-  <button class="tbtn" id="btn-run" aria-pressed="false">Run</button>
-</div>
-
-<div class="scrim" id="scrim"></div>
-
-<section class="panel" id="panel-notebook" role="dialog" aria-modal="true" aria-labelledby="nb-title">
-  <button class="x" data-close aria-label="Close notebook">×</button>
-  <span class="tag">From the purse</span>
-  <h2 id="nb-title">The Coursework Notebook</h2>
-  <p><b>BSc Artificial Intelligence &amp; Machine Learning</b> · Mumbai</p>
-  <p>This is where Siddique's BSc coursework lives: the projects that came before his MSc.</p>
-  <div class="blank" id="nb-projects">These pages are blank on purpose. Siddique will add each coursework project himself when he's ready to share it.</div>
-  <div class="actions">
-    <button class="btn primary" data-close>Close notebook · E</button>
-    <button class="btn" data-open-projects>See all projects</button>
-  </div>
-</section>
-
-<section class="panel" id="panel-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-  <div class="band"><h2 id="gate-title">Departures</h2><span>Boarding pass</span></div>
-  <div class="body">
-    <div class="route">
-      <div><div class="code">NKL</div><div class="city">The Necklace</div></div>
-      <div class="plane" aria-hidden="true"></div>
-      <div style="text-align:right"><div class="code">GRF</div><div class="city">Greyfield → Riverlight Docks</div></div>
-    </div>
-    <div class="grid">
-      <div><small>Passenger</small><b>SAYED / SIDDIQUE</b></div>
-      <div><small>Next section</small><b>Riverlight Docks</b></div>
-      <div><small>Via</small><b>Greyfield · Millstone (by cab)</b></div>
-      <div><small>Status</small><b class="status">Boarding</b></div>
-    </div>
-    <p>Now boarding. The promenade lights become a runway: fly from The Necklace to Greyfield, then ride the Long Road through Millstone to Riverlight Docks, where the engineering work lives.</p>
-    <div class="actions">
-      <button class="btn primary" data-board>Board the flight →</button>
-      <button class="btn" data-open-projects>See projects</button>
-      <button class="btn" data-close>Stay on The Necklace</button>
-    </div>
-  </div>
-</section>
-
-<section class="sheet" id="panel-projects" role="dialog" aria-modal="true" aria-labelledby="pj-title">
-  <div class="sh-wrap">
-    <header class="sh-top">
-      <div><div class="sh-kick">Portfolio · fast track</div><h2 id="pj-title">Siddique Sayed</h2>
-        <p class="sh-role"><b>AI Engineer</b> Full Stack Engineer · Software Engineer</p></div>
-      <button class="sh-close btn" data-close>Back to the world ✕</button>
-    </header>
-    <p class="sh-lede">MSc Advanced Data Science &amp; AI, University of Liverpool. BSc Artificial Intelligence &amp; Machine Learning, Mumbai. Every project below also lives somewhere in the world you just walked through.</p>
-    <div class="sh-chips" id="sh-chips"></div>
-    <div class="sh-grid" id="sh-grid"></div>
-    <section class="sh-sec"><h3>The journey</h3><div class="tl">
-      <div class="stop"><b>Mumbai</b><span>BSc Artificial Intelligence &amp; Machine Learning. Completed.</span></div>
-      <div class="stop"><b>Liverpool</b><span>MSc Advanced Data Science &amp; AI, University of Liverpool. Completed.</span></div>
-      <div class="stop next"><b>Next</b><span>Career and project roadmap. Siddique will write this stop.</span></div></div></section>
-    <section class="sh-sec" id="sh-contact" hidden><h3>Get in touch</h3><div class="links" id="pj-links"></div></section>
-  </div>
-</section>
-<aside id="detail" aria-label="Project detail"></aside>
-
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/scroll/main.js"></script>
 </body>
 </html>

@@ -1620,3 +1620,4 @@ window.__md={buildMats,pl,cam,visited,ui,BENCH,GATE,polar,interact:doInteract,ci
     yaw:+pl.yaw.toFixed(3),open:ui.open,interact:interactTarget&&interactTarget.id,seq:pl.seq&&pl.seq.name,wave:+pl.wave.toFixed(2),sit:+pl.sit.toFixed(2)}; },
   teleport(r,th,yaw){ pl.pos.copy(P(r,th)); if(yaw!==undefined){pl.yaw=yaw;cam.yaw=yaw;} cam.intro=0; cam.pos.copy(pl.pos).add(new THREE.Vector3(-Math.sin(cam.yaw)*5,2.5,-Math.cos(cam.yaw)*5)); } };
 window.__mdReady=true;
+if(new URLSearchParams(location.search).has('projects')) setTimeout(()=>openSheet(),600); // deep link from the scroll journey

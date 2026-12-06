@@ -34,3 +34,11 @@
 3. Gatehouse Station street and the shops.
 4. Greyfield Airport, the plane and the cab.
 5. Riverlight Docks: warehouses, quays, and an original red-brick clock-tower building.
+
+## Scroll journey (index.html, Dec 2026)
+Scroll-driven like a film: one progress value drives the car, camera shots, titles and cards.
+1. Done: Chapter 1, Mumbai. Marine Drive at golden hour, the Queen's Necklace, breakwater, Art Deco frontage,
+   his cherry-red modified coupe (original design, `tools/blender/build_car.py`), arrival at the Gateway of India
+   (`tools/blender/build_landmarks.py`) with "About me".
+2. Next: the flight (airport, take-off, window shot), then Liverpool landmarks (the red-brick university clock tower,
+   the waterfront buildings), "My work" (Product Image Finder, MSc research, Al-Rahma, Pay & Slay), roadmap, SIDDIQUE wordmark.
