@@ -1486,10 +1486,10 @@ const WORLD_PALETTE={burg:'#7c1e37',cream:'#efe1c8',stone:'#d9cbb3',dark:'#24131
 const WORLD_GLOW={glow:'#ffc26b',glowwarm:'#ffd9a0'};
 const propMats={}; const propMat=n=>propMats[n]||(propMats[n]=WORLD_GLOW[n]?new THREE.MeshBasicMaterial({color:WORLD_GLOW[n]}):toon(WORLD_PALETTE[n]||'#9a9a9a'));
 const propLoader=new GLTFLoader();
-function loadProp(name,onload){ propLoader.load('./models/world/'+name+'.glb',g=>{
+function loadProp(name,onload,alt){ propLoader.load('./models/world/'+name+(alt?'.gltf.json':'.glb'),g=>{
     g.scene.traverse(o=>{ if(!o.isMesh) return; const n=((o.material&&o.material.name)||'').replace(/\.\d+$/,''); o.material=propMat(n);
       if(!WORLD_GLOW[n]){ o.castShadow=true; o.receiveShadow=true; } });
-    onload(g.scene); window.__md.props=(window.__md.props||0)+1; },undefined,e=>console.warn('prop',name,e)); }
+    onload(g.scene); window.__md.props=(window.__md.props||0)+1; },undefined,e=>{ if(!alt) loadProp(name,onload,true); else console.warn('prop',name,e); }); }
 const swapIn=(group,keep,model)=>{ group.children.forEach(c=>{ if(c.isMesh&&!(keep||[]).includes(c)) c.visible=false; }); group.add(model); };
 loadProp('departures',m=>swapIn(GATE.group,GATE.keep,m));
 loadProp('bench',m=>swapIn(BENCH.group,[],m));
