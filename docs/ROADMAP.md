@@ -40,5 +40,11 @@ Scroll-driven like a film: one progress value drives the car, camera shots, titl
 1. Done: Chapter 1, Mumbai. Marine Drive at golden hour, the Queen's Necklace, breakwater, Art Deco frontage,
    his cherry-red modified coupe (original design, `tools/blender/build_car.py`), arrival at the Gateway of India
    (`tools/blender/build_landmarks.py`) with "About me".
-2. Next: the flight (airport, take-off, window shot), then Liverpool landmarks (the red-brick university clock tower,
-   the waterfront buildings), "My work" (Product Image Finder, MSc research, Al-Rahma, Pay & Slay), roadmap, SIDDIQUE wordmark.
+2. Done: Chapter 2, the flight. Runway at dusk, take-off, cruise above the clouds, seat 23A with his face at the window.
+3. Done: Chapter 3, Liverpool by day. The Mersey, the Royal Liver Building, the Cunard Building and the Port of
+   Liverpool Building at Pier Head, then the Victoria Building with "My education".
+4. Done: Chapter 4, "My work" at the Albert Dock at dusk: one panel per project on the quay (Product Image Finder,
+   MSc research, Al-Rahma, Pay & Slay AI, Mumbai coursework); details still to come from Siddique.
+5. Done: Chapter 5, night. Roadmap totems on the waterfront (BSc and MSc completed, career roadmap coming soon,
+   AI agents / RAG / LLMs planned), the glowing SIDDIQUE wordmark, and the end card.
+6. Next: Mumbai polish, a real-device performance pass, and the character in both styles once the new photos arrive.

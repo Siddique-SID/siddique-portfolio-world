@@ -13,7 +13,7 @@
 <!-- start screen -->
 <section id="intro">
   <div class="intro-in">
-    <p class="kicker">Mumbai → Liverpool</p>
+    <p class="kicker">A journey from Mumbai to Liverpool</p>
     <h1>Siddique Sayed</h1>
     <p class="role">AI Engineer <span>· Full Stack Engineer · Software Engineer</span></p>
     <button id="start" disabled><span id="start-label">Loading <b id="load-pct">0</b>%</span></button>
@@ -23,9 +23,15 @@
 
 <!-- in-world titles -->
 <div id="titles" aria-live="polite">
-  <div class="title t-name"><h2>Siddique&nbsp;Sayed</h2><p>AI Engineer</p></div>
-  <div class="title t-place"><p class="small">Chapter one</p><h2>Mumbai</h2><p>Marine Drive at sunrise</p></div>
+  <div class="title t-name" data-t="name"><h2>Siddique&nbsp;Sayed</h2><p>AI Engineer</p></div>
+  <div class="title" data-t="mumbai"><p class="small">Chapter one</p><h2>Mumbai</h2><p>Marine Drive at golden hour</p></div>
+  <div class="title" data-t="flight"><p class="small">Chapter two</p><h2>The flight</h2><p>Mumbai → Liverpool</p></div>
+  <div class="title" data-t="seat"><p class="small">Seat 23A</p><h2>Somewhere over the sea</h2></div>
+  <div class="title" data-t="liverpool"><p class="small">Chapter three</p><h2>Liverpool</h2><p>The Pier Head and the University</p></div>
+  <div class="title" data-t="work"><p class="small">Chapter four</p><h2>My work</h2><p>Albert Dock at dusk</p></div>
+  <div class="title" data-t="roadmap"><p class="small">Chapter five</p><h2>What's next</h2><p>The waterfront at night</p></div>
 </div>
+<canvas id="brush" aria-hidden="true"></canvas>
 
 <!-- glass card -->
 <article id="card" class="card" hidden>
@@ -45,7 +51,7 @@
   </nav>
 </header>
 <div id="progress"><i id="progress-bar"></i><span id="chapter-label">Mumbai</span></div>
-<p id="scroll-cue">Scroll to drive</p>
+<p id="scroll-cue">Scroll to begin the journey</p>
 
 <script type="module" src="/src/scroll/main.js"></script>
 </body>
