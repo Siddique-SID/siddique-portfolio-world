@@ -1,8 +1,10 @@
 # Siddique Sayed: playable portfolio
 
-A playable 3D portfolio. Walk Marine Drive in Mumbai at dusk, open the purse at the
-sea-facing bench, board at Departures, fly to London, take a cab past Manchester, and take
-control again on the Liverpool waterfront, where the engineering work lives.
+A playable 3D portfolio set in an original world. Walk **The Necklace**, a curved bay
+promenade at dusk, and open the purse at the sea-facing bench. Board at Departures, fly to
+**Greyfield Airport**, ride the **Long Road** through **Millstone**, and take control again
+at **Riverlight Docks**, where the engineering work lives. Up the street from The Necklace
+is **Gatehouse Station**.
 
 **AI Engineer** · Full Stack Engineer · Software Engineer
 
@@ -28,12 +30,12 @@ Pages and Vercel all work with `dist/`).
 ## Project layout
 ```
 index.html               page markup (HUD, panels, portfolio sheet)
-src/main.js              the world: scenes, controller, camera, flight, Liverpool
+src/main.js              the world: scenes, controller, camera, flight, Riverlight Docks
 src/character-glb.js     slot for the real character model (GLB + Mixamo clips)
 src/styles.css           HUD and portfolio styles
 public/models/           drop siddique.glb here (see docs/CHARACTER-PIPELINE.md)
 public/audio/            drop real recordings here (see docs/SOUND.md)
-tools/fetch-osm.mjs      pulls real street and building data from OpenStreetMap
+tools/blender/           Blender scripts that build the hero props (public/models/world/*.glb)
 docs/                    photo shot list, character, sound, roadmap
 ```
 
@@ -55,5 +57,11 @@ Three.js r169 with toon materials and a custom post-processing pass:
 There are also real-time sun shadows, wet reflections at night, rain, and day, dusk and
 night lighting that eases between modes. Characters animate on twos (12 times a second)
 while the camera stays smooth.
+
+## Hero props (Blender)
+The Departures gate, the bench, Gatehouse Station, The Workbench and the street lamps are
+modelled in Blender by `tools/blender/build_world.py` and exported as GLB. To change them,
+edit the script and run it with Blender's Python. The game recolours their materials with its
+own palette, so the comic look stays consistent.
 
 See `docs/ROADMAP.md` for what's done and what's next.

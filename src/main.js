@@ -6,6 +6,7 @@ import '@fontsource/dm-sans/600';
 import '@fontsource/bangers/400';
 import './styles.css';
 import { loadCharacter, driveCharacter } from './character-glb.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
    CONFIG: edit content here. Nothing below invents projects or links.
@@ -13,21 +14,21 @@ import { loadCharacter, driveCharacter } from './character-glb.js';
 const CONFIG = {
   // Leave '' to hide. Add real URLs when ready.
   links: { cv: '', github: '', linkedin: '', email: '' },
-  // Mumbai coursework: add {title, summary, link} entries when Siddique supplies them.
+  // The Necklace coursework: add {title, summary, link} entries when Siddique supplies them.
   mumbaiCoursework: [],
   // Portfolio cards. Facts only from Siddique's brief; "body" text is placeholder he can replace.
   projects: [
-    { id:'pif', title:'Product Image Finder', place:'Liverpool', status:'Demo in build', kind:'soon', art:'match', goto:'liv-pif',
+    { id:'pif', title:'Product Image Finder', place:'Riverlight Docks', status:'Demo in build', kind:'soon', art:'match', goto:'liv-pif',
       summary:'A Python tool that matches product photos against a catalogue and flags uncertain matches for human review.',
-      body:'Planned interactive stop on the Liverpool waterfront: pick between two candidate catalogue photos, then see why the tool flags the match as uncertain and hands it to a person.' },
-    { id:'msc', title:'MSc research', place:'Liverpool', status:'Write-up coming', kind:'soon', art:'research', goto:'liv-msc',
+      body:'Planned interactive stop at Riverlight Docks: pick between two candidate catalogue photos, then see why the tool flags the match as uncertain and hands it to a person.' },
+    { id:'msc', title:'MSc research', place:'Riverlight Docks', status:'Write-up coming', kind:'soon', art:'research', goto:'liv-msc',
       summary:'Research from the MSc in Advanced Data Science & AI at the University of Liverpool.', body:'Details to be added by Siddique.' },
-    { id:'alrahma', title:'Al-Rahma', place:'Liverpool', status:'Details coming', kind:'soon', art:'code', goto:'liv-alrahma',
+    { id:'alrahma', title:'Al-Rahma', place:'Riverlight Docks', status:'Details coming', kind:'soon', art:'code', goto:'liv-alrahma',
       summary:'Software work for Al-Rahma.', body:'Details to be added by Siddique.' },
-    { id:'payslay', title:'Pay & Slay AI', place:'Liverpool', status:'Details coming', kind:'soon', art:'spark', goto:'liv-payslay',
+    { id:'payslay', title:'Pay & Slay AI', place:'Riverlight Docks', status:'Details coming', kind:'soon', art:'spark', goto:'liv-payslay',
       summary:'Pay & Slay AI.', body:'Details to be added by Siddique.' },
-    { id:'mumbai', title:'Mumbai coursework', place:'Mumbai', status:'Open in the world', kind:'open', art:'notebook', goto:'bench',
-      summary:'BSc AI & ML coursework, kept in the notebook in his purse on Marine Drive.', body:'The pages are blank on purpose. Siddique will add each coursework project himself.' },
+    { id:'mumbai', title:'BSc coursework', place:'The Necklace', status:'Open in the world', kind:'open', art:'notebook', goto:'bench',
+      summary:'BSc AI & ML coursework, kept in the notebook in his purse on The Necklace.', body:'The pages are blank on purpose. Siddique will add each coursework project himself.' },
     { id:'planned', title:'Agents, RAG & LLMs', place:'Planned', status:'Planned', kind:'planned', art:'planned',
       summary:'Proposed AI agent, RAG and LLM projects.', body:'Each one stays marked planned until it is actually built.' },
   ],
@@ -60,11 +61,11 @@ const TH_MIN=-0.355, TH_MAX=0.42;          // walkable stretch (~93 m of promena
 const TH_V0=-0.8, TH_V1=2.42;               // visible sweep of the bay
 const TH_SPAWN=-0.318, TH_BENCH=-0.168, TH_GATE=0.072;
 const WALK=1.95, RUN=5.2, PR=0.28;
-const TH_C=-0.03, CROSS_H=.022, STREET_H=.044, R_STREET_END=243;   // zebra crossing -> street -> Churchgate
+const TH_C=-0.03, CROSS_H=.022, STREET_H=.044, R_STREET_END=243;   // zebra crossing -> street -> Gatehouse Station
 const REGIONS=[ {r0:R_PARA+PR,r1:R_KERB-PR,t0:TH_MIN,t1:TH_MAX},          // promenade
   {r0:R_PARA+PR,r1:147.2,t0:TH_C-CROSS_H,t1:TH_C+CROSS_H},                  // crossing
   {r0:141.3+PR,r1:147.2,t0:TH_C-.085,t1:TH_C+.085},                          // far footpath
-  {r0:146.0,r1:R_STREET_END,t0:TH_C-STREET_H,t1:TH_C+STREET_H} ];           // street to Churchgate
+  {r0:146.0,r1:R_STREET_END,t0:TH_C-STREET_H,t1:TH_C+STREET_H} ];           // street to Gatehouse Station
 
 /* ===================== renderer / scene ===================== */
 await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,1800))]);
@@ -259,7 +260,7 @@ for(let i=lamps.length-1;i>=0;i--){ const L=lamps[i]; if(L.r>130&&Math.abs(L.th-
 for(const sd of [-1,1]) for(let r=153;r<244;r+=14){ const th=TH_C+sd*(STREET_H*r+.25)/r; const yaw=sd>0?th-Math.PI/2:th+Math.PI/2;
   const bulb=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(1.45).add(P(r,th,6.72)); lamps.push({th,r,yaw,bulb,street:true}); }
 {
-  const im=new THREE.InstancedMesh(lampGeo,toon('#2a1c26'),lamps.length);
+  const im=new THREE.InstancedMesh(lampGeo,toon('#2a1c26'),lamps.length); (LAMP.ims||(LAMP.ims=[])).push(im);
   const glowMat=new THREE.SpriteMaterial({map:glowTex,color:'#ffc56e',blending:THREE.AdditiveBlending,depthWrite:false,fog:false,transparent:true}); glowMat.userData.base=1; glowMats.push(glowMat);
   const poolMat=new THREE.MeshBasicMaterial({map:poolTex,color:'#ffb35c',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.42}); poolMats.push(poolMat); LAMP.poolMat=poolMat; LAMP.glowMat=glowMat;
   const pools=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),poolMat,lamps.length);
@@ -335,7 +336,7 @@ for(let th=TH_V0; th<TH_V1;){ const w=14+rand()*10, h=13+rand()*8, rf=150+rand()
   if(Math.abs(thc-TH_C)>(w/2+STREET_H*rf+1)/rf) building(P(rf+d/2,thc),thc,w,d,h,col); th+=(w+1.5+rand()*3)/rf; }
 for(let th=TH_V0+.03; th<TH_V1;){ const w=16+rand()*14, h=22+rand()*20, rf=190+rand()*14, thc=th+w/2/rf, col=decoCols[(rand()*decoCols.length)|0];
   if(Math.abs(thc-TH_C)>(w/2+STREET_H*(rf+60)+18)/rf) building(P(rf+8,thc),thc,w,16,h,col); th+=(w+10+rand()*16)/rf; }
-/* ---------- the street to Churchgate: shops both sides ---------- */
+/* ---------- the street to Gatehouse Station: shops both sides ---------- */
 _seed=777;
 for(const sd of [-1,1]) for(let r=172; r<247;){ const w=10+rand()*7, d=12, h=12+rand()*12, rc=r+w/2;
   const th=TH_C+sd*(STREET_H*rc+.6+d/2)/rc; building(P(rc,th), sd>0?th+Math.PI/2:th-Math.PI/2, w,d,h,decoCols[(rand()*decoCols.length)|0],true); r+=w+.5; }
@@ -353,7 +354,7 @@ function blueSign(pos,yaw,l1,l2){ const g=new THREE.Group(); g.position.copy(pos
     c.font='600 32px "DM Sans", sans-serif';c.fillText(l2,w/2,152);});
   const face=new THREE.MeshBasicMaterial({map:tex}), edge=toon('#1d4f9a');
   const sign=new THREE.Mesh(new THREE.BoxGeometry(1.5,.6,.05),[edge,edge,edge,edge,face,face]); sign.position.y=2.6; g.add(sign); scene.add(g); addCol(pos,.2); }
-/* ---------- Churchgate station (end of the street) ---------- */
+/* ---------- Gatehouse Station station (end of the street) ---------- */
 const STATION={pos:P(259,TH_C)};
 { const g=new THREE.Group(); g.position.copy(STATION.pos); g.rotation.y=TH_C;
   const stone=toon('#dccbb0'), trim=toon('#f4ead8'), burg=toon('#7c1e37');
@@ -363,16 +364,17 @@ const STATION={pos:P(259,TH_C)};
     const pil=new THREE.Mesh(new THREE.BoxGeometry(1.2,6,.8),trim); pil.position.set(i*5.8+2.9,3,-5.2); g.add(pil); }
   const canopy=new THREE.Mesh(new THREE.BoxGeometry(44,.45,3.2),burg); canopy.position.set(0,6.1,-6.6); canopy.rotation.x=.08; g.add(canopy);
   const boardTex=canvasTex(1024,190,(c,w,h)=>{c.fillStyle='#ffd23a';c.fillRect(0,0,w,h);c.strokeStyle='#111';c.lineWidth=10;c.strokeRect(10,10,w-20,h-20);
-    c.fillStyle='#111';c.textAlign='center';c.font='800 104px "Big Shoulders Display", Impact, sans-serif';c.fillText('CHURCHGATE',w/2,112);
-    c.font='600 30px "DM Sans", sans-serif';c.fillText('WESTERN LINE · LOCAL TRAINS',w/2,160);});
+    c.fillStyle='#111';c.textAlign='center';c.font='800 104px "Big Shoulders Display", Impact, sans-serif';c.fillText('GATEHOUSE',w/2,112);
+    c.font='600 30px "DM Sans", sans-serif';c.fillText('STATION · LOCAL TRAINS',w/2,160);});
   const board=new THREE.Mesh(new THREE.PlaneGeometry(13,2.4),new THREE.MeshBasicMaterial({map:boardTex})); board.position.set(0,9.4,-5.06); board.rotation.y=Math.PI; g.add(board);
   const tower=new THREE.Mesh(new THREE.BoxGeometry(6,9,6),trim); tower.position.set(0,19,0); g.add(tower);
   const clock=new THREE.Mesh(new THREE.CircleGeometry(1.7,28),new THREE.MeshBasicMaterial({color:'#fff3d6'})); clock.position.set(0,20,-3.02); clock.rotation.y=Math.PI; g.add(clock);
   const ledTex=canvasTex(512,128,(c,w,h)=>{c.fillStyle='#120a10';c.fillRect(0,0,w,h);c.fillStyle='#ffb347';c.font='800 48px "Big Shoulders Display", Impact, sans-serif';
-    c.textAlign='center';c.fillText('BANDRA · SLOW',w/2,56);c.font='600 30px "DM Sans", sans-serif';c.fillStyle='#ff8a6a';c.fillText('NEXT TRAIN: COMING SOON',w/2,100);});
+    c.textAlign='center';c.fillText('LOCAL LINE',w/2,56);c.font='600 30px "DM Sans", sans-serif';c.fillStyle='#ff8a6a';c.fillText('NEXT TRAIN: COMING SOON',w/2,100);});
   const led=new THREE.Mesh(new THREE.BoxGeometry(4,1,.15),[burg,burg,burg,burg,burg,new THREE.MeshBasicMaterial({map:ledTex})]); led.position.set(-8.5,4.3,-8.5); g.add(led);
   led.rotation.y=Math.PI; const ledPost=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.8,8),toon('#2a1a24')); ledPost.position.set(-8.5,1.9,-8.5); g.add(ledPost);
   const pl1=new THREE.PointLight('#ffb35a',40,22,1.4); pl1.position.set(0,4,-9); g.add(pl1);
+  STATION.group=g; STATION.keep=[board,led,ledPost]; STATION.board=board; STATION.led=led; STATION.ledPost=ledPost;
   scene.add(g); }
 { // Malabar-style hill closing the far end of the bay, with scattered lights
   const hill=new THREE.Mesh(new THREE.SphereGeometry(80,32,16,0,Math.PI*2,0,Math.PI/2),toon('#2f1832'));
@@ -383,7 +385,7 @@ const STATION={pos:P(259,TH_C)};
   scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:'#ffcf86',size:2.2,sizeAttenuation:false,fog:false})));
 }
 
-/* traffic: moving head and tail lights along Marine Drive */
+/* traffic: moving head and tail lights along The Necklace */
 const cars=[]; { const N=26; _seed=7;
   for(let i=0;i<N;i++){ const dir=i%2?1:-1; const lane=dir>0?(129.8+(i%4<2?0:2.1)):(136.6+(i%4<2?0:2.1));
     cars.push({th:TH_V0+rand()*(TH_V1-TH_V0),r:lane,dir,v:(9+rand()*6)}); } }
@@ -411,7 +413,7 @@ function updateCars(dt){ const pp=polar(pl.pos); const onRoad=pp.r>R_KERB-.4&&pp
 /* ===================== props + colliders ===================== */
 const colliders=[]; // {x,z,r}
 const addCol=(v,r)=>colliders.push({x:v.x,z:v.z,r});
-blueSign(P(127.45,TH_C-CROSS_H-.006),TH_C-Math.PI/2+.9,'CHURCHGATE','Station · cross here →');
+blueSign(P(127.45,TH_C-CROSS_H-.006),TH_C-Math.PI/2+.9,'GATEHOUSE','Station · cross here →');
 
 lamps.forEach(L=>{ if(L.street || (L.r<130 && L.th>TH_MIN-.05 && L.th<TH_MAX+.05)) addCol(P(L.r,L.th),0.24); });
 
@@ -436,12 +438,12 @@ function planter(p,yaw){ const g=new THREE.Group(); g.position.copy(p); g.rotati
   for(const dx of [-.75,0,.75]){ addCol(tmpV.set(dx,0,0).applyAxisAngle(UP,yaw).add(p),.62); } }
 for(const th of [TH_MIN-.012,TH_MAX+.012]) for(const r of [121.4,124.0,126.6]) planter(P(r,th),th+Math.PI/2);
 
-/* Mumbai street sign near spawn */
+/* The Necklace street sign near spawn */
 { const th=TH_SPAWN+.035, p=P(127.0,th); const g=new THREE.Group(); g.position.copy(p); g.rotation.y=th-Math.PI/2+0.9;
   { const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.9,8),toon('#3a3a44')); pole.position.y=1.45; g.add(pole); }
   const tex=canvasTex(512,200,(c,w,h)=>{c.fillStyle='#1d4f9a';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=8;c.strokeRect(10,10,w-20,h-20);
-    c.fillStyle='#fff';c.textAlign='center';c.font='800 78px "Big Shoulders Display", Impact, sans-serif';c.fillText('MARINE DRIVE',w/2,104);
-    c.font='600 30px "DM Sans", sans-serif';c.fillText('Netaji Subhash Chandra Bose Rd',w/2,152);});
+    c.fillStyle='#fff';c.textAlign='center';c.font='800 78px "Big Shoulders Display", Impact, sans-serif';c.fillText('THE NECKLACE',w/2,104);
+    c.font='600 30px "DM Sans", sans-serif';c.fillText('Bay Promenade',w/2,152);});
   const sign=new THREE.Mesh(new THREE.BoxGeometry(1.5,.6,.05),[toon('#1d4f9a'),toon('#1d4f9a'),toon('#1d4f9a'),toon('#1d4f9a'),new THREE.MeshBasicMaterial({map:tex}),new THREE.MeshBasicMaterial({map:tex})]);
   sign.position.y=2.6; g.add(sign); scene.add(g); addCol(p,.2); }
 
@@ -501,7 +503,7 @@ const gateParts={};
   gateParts.drawBoard=(status)=>{ const c=boardC.getContext('2d'); c.fillStyle='#120a10';c.fillRect(0,0,512,256);
     c.font='600 26px "DM Sans", monospace'; c.textBaseline='top';
     const row=(y,a,b,col)=>{c.fillStyle='rgba(255,194,107,.55)';c.fillText(a,22,y);c.fillStyle=col||'#ffc26b';c.font='800 40px "Big Shoulders Display", Impact, sans-serif';c.fillText(b,22,y+28);c.font='600 26px "DM Sans", monospace';};
-    row(16,'DESTINATION','LONDON HEATHROW · LHR'); row(98,'THEN BY ROAD','LIVERPOOL'); row(180,'STATUS',status,'#ff8a6a'); boardTex.needsUpdate=true; };
+    row(16,'DESTINATION','GREYFIELD · GRF'); row(98,'THEN BY ROAD','RIVERLIGHT DOCKS'); row(180,'STATUS',status,'#ff8a6a'); boardTex.needsUpdate=true; };
   gateParts.drawBoard('GATE NOT OPEN YET');
   const bpost=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.9,8),dark); bpost.position.set(2.85,.95,.9); g.add(bpost);
   const board=new THREE.Mesh(new THREE.BoxGeometry(1.5,.78,.1),[dark,dark,dark,dark,new THREE.MeshBasicMaterial({map:boardTex,toneMapped:false}),dark]);
@@ -510,7 +512,8 @@ const gateParts={};
   const beamTex=canvasTex(16,256,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,190,110,0)');gr.addColorStop(1,'rgba(255,180,100,.28)');c.fillStyle=gr;c.fillRect(0,0,w,h);});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.35,1.1,26,24,1,true),new THREE.MeshBasicMaterial({map:beamTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
   beam.position.set(0,18.4,-.3); g.add(beam);
-  const gl=new THREE.PointLight('#ffb35a',28,12,1.4); gl.position.set(0,2.4,1.4); g.add(gl); gateParts.light=gl;
+  const gl=new THREE.PointLight('#ffb35a',16,12,1.4); gl.position.set(0,2.4,1.4); g.add(gl); gateParts.light=gl;
+  GATE.keep=[sign,inner,beam,board,bpost,...gateParts.doors.map(d=>d.m)];
   scene.add(g);
   const toW=(x,z)=>new THREE.Vector3(x,0,z).applyAxisAngle(UP,GATE.yaw).add(GATE.pos);
   for(const x of [-1.9,-.95,0,.95,1.9]) addCol(toW(x,-.35),.72);
@@ -604,11 +607,11 @@ const hero=buildCharacter(); scene.add(hero.root);
 const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false}));
 scene.add(blob);
 
-/* Mumbai notebook (appears from the purse) */
+/* The Necklace notebook (appears from the purse) */
 const notebook=(()=>{ const g=new THREE.Group(); const cover=toon('#6f1a32'); const W=.3,H=.4;
   const coverTex=canvasTex(300,400,(c,w,h)=>{c.fillStyle='#6f1a32';c.fillRect(0,0,w,h);c.fillStyle='#e9d6b8';c.fillRect(30,70,w-60,150);
     c.strokeStyle='#6f1a32';c.lineWidth=2;c.strokeRect(38,78,w-76,134);c.fillStyle='#4a0f22';c.textAlign='center';
-    c.font='800 40px "Big Shoulders Display", Impact, sans-serif';c.fillText('MUMBAI',w/2,128);c.font='600 22px "DM Sans", sans-serif';
+    c.font='800 40px "Big Shoulders Display", Impact, sans-serif';c.fillText('NOTEBOOK',w/2,128);c.font='600 22px "DM Sans", sans-serif';
     c.fillText('BSc AI & ML',w/2,162);c.fillText('Coursework',w/2,192);c.fillStyle='#ffb347';c.fillRect(0,h-60,w,10);});
   const pageTex=canvasTex(300,400,(c,w,h)=>{c.fillStyle='#fbf3e2';c.fillRect(0,0,w,h);c.strokeStyle='#c9d4e6';c.lineWidth=2;
     for(let y=60;y<h;y+=26){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();} c.strokeStyle='#c0405c';c.beginPath();c.moveTo(40,0);c.lineTo(40,h);c.stroke();
@@ -623,7 +626,7 @@ const notebook=(()=>{ const g=new THREE.Group(); const cover=toon('#6f1a32'); co
   g.visible=false; scene.add(g); return {g,hinge,halo}; })();
 
 
-/* ===================== people of Marine Drive ===================== */
+/* ===================== people of The Necklace ===================== */
 const NPC_STYLES=[{shirt:'#2f7f86',pants:'#2b2a33',skin:'#8a5a3e',hair:'#16100d'},{shirt:'#e1b83f',pants:'#3a3340',skin:'#a8714f',hair:'#1b120e'},
   {shirt:'#f2ece0',pants:'#5a4b3d',skin:'#7a4b32',hair:'#120c0a',kurta:true},{shirt:'#b2304a',pants:'#22202a',skin:'#9b6646',hair:'#2a1a12'},
   {shirt:'#5a5fae',pants:'#2b2a33',skin:'#8e5d40',hair:'#100b09'},{shirt:'#e98a3b',pants:'#e98a3b',skin:'#a06a4a',hair:'#140e0b',kurta:true,long:true},
@@ -658,7 +661,7 @@ addNPC({kind:'arc',r:126.75,t0:-.33,t1:.4,v:3.1,style:6,s0:.15});
 for(const [th,st,talk] of [[-.256,3,1],[-.251,7,1],[.168,4,1],[.173,2,1],[.31,1,0]]) addNPC({kind:'lean',at:P(120.48,th),face:th+Math.PI,style:st,talk});
 // the corn seller fanning his coals
 addNPC({kind:'vendor',at:P(126.1,-.075+1.25/126.1),face:-.075+1.25/126.1-Math.PI/2,style:2});
-// street life towards Churchgate
+// street life towards Gatehouse Station
 addNPC({kind:'radial',th:TH_C+.04,r0:150,r1:246,v:1.15,style:3,s0:.2});
 addNPC({kind:'radial',th:TH_C-.04,r0:150,r1:246,v:1.0,style:7,s0:.55});
 addNPC({kind:'radial',th:TH_C-.038,r0:160,r1:240,v:1.3,style:4,s0:.85});
@@ -805,7 +808,7 @@ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat); quad.frustumCul
 const FSV=`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const bloomA=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType}), bloomB=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType});
 const brightMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:FSV,uniforms:{tColor:{value:rt.texture}},
-  fragmentShader:`uniform sampler2D tColor; varying vec2 vUv; void main(){ vec3 c=texture2D(tColor,vUv).rgb; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.75,1.6,l),1.); }`});
+  fragmentShader:`uniform sampler2D tColor; varying vec2 vUv; void main(){ vec3 c=texture2D(tColor,vUv).rgb; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.95,2.1,l),1.); }`});
 const blurMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:FSV,uniforms:{tSrc:{value:null},uDir:{value:new THREE.Vector2()}},
   fragmentShader:`uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv; void main(){ vec3 c=texture2D(tSrc,vUv).rgb*.227;
     c+=(texture2D(tSrc,vUv+uDir*1.385).rgb+texture2D(tSrc,vUv-uDir*1.385).rgb)*.316; c+=(texture2D(tSrc,vUv+uDir*3.23).rgb+texture2D(tSrc,vUv-uDir*3.23).rgb)*.07; gl_FragColor=vec4(c,1.); }`});
@@ -1063,15 +1066,15 @@ function updateUI(){
     if(best!==interactTarget) setInteract(best); }
   const dg=Math.hypot(pl.pos.x-GATE.approach.x,pl.pos.z-GATE.approach.z), db=Math.hypot(pl.pos.x-BENCH.pos.x,pl.pos.z-BENCH.pos.z);
   if(db<9&&!toastShown.bench){toastShown.bench=1;toast('A place to stop','The Sea-Facing Bench');}
-  if(dg<13&&!toastShown.gate){toastShown.gate=1;toast('Marine Drive','Departures');}
+  if(dg<13&&!toastShown.gate){toastShown.gate=1;toast('The Necklace','Departures');}
   if(area==='liverpool'){ const o='Explore the waterfront · <b>The Workbench</b> is open'; if(o!==updateUI.last){updateUI.last=o;$('obj-text').innerHTML=o;} return; }
   const pp=polar(pl.pos), dc=Math.hypot(pl.pos.x-CROSS_PT.x,pl.pos.z-CROSS_PT.z);
-  if(dc<6.5&&!toastShown.cross){toastShown.cross=1;toast('This way','Churchgate Station');}
-  if(pp.r>226&&!toastShown.station){toastShown.station=1;toast('Churchgate · Western line','Trains to Bandra: coming soon');}
-  const obj= pp.r>226? 'Local trains to <b>Bandra</b> · coming soon'
-    : pp.r>R_KERB+.5? `Up the street to <b>Churchgate</b> · ${Math.max(0,Math.round(244-pp.r))} m`
-    : visited.liverpool? 'Liverpool is open · board again at <b>Departures</b>'
-    : visited.gate? 'Board the flight at <b>Departures</b> → Liverpool'
+  if(dc<6.5&&!toastShown.cross){toastShown.cross=1;toast('This way','Gatehouse Station');}
+  if(pp.r>226&&!toastShown.station){toastShown.station=1;toast('Gatehouse Station','Local trains: coming soon');}
+  const obj= pp.r>226? 'Local trains from <b>Gatehouse</b> · coming soon'
+    : pp.r>R_KERB+.5? `Up the street to <b>Gatehouse Station</b> · ${Math.max(0,Math.round(244-pp.r))} m`
+    : visited.liverpool? 'Riverlight Docks is open · board again at <b>Departures</b>'
+    : visited.gate? 'Board the flight at <b>Departures</b> → Riverlight Docks'
     : `Follow the lights to <b>Departures</b> · ${Math.max(0,Math.round(dg))} m`;
   if(obj!==updateUI.last){ updateUI.last=obj; $('obj-text').innerHTML=obj; }
 }
@@ -1178,7 +1181,7 @@ function coverArt(kind,a,b){ const id='d'+(artN++); const ink='#170911';
     spark:`<path d="M160 22 L182 78 L240 62 L200 106 L246 146 L186 140 L172 186 L150 142 L92 160 L124 112 L78 72 L138 80 Z" fill="#ffd84a" stroke="${ink}" stroke-width="5"/>
       <text x="164" y="124" font-family="Bangers,Impact" font-size="44" text-anchor="middle" fill="${ink}">AI</text>`,
     notebook:`<g transform="rotate(-5 160 100)"><rect x="92" y="30" width="136" height="150" rx="6" fill="#6f1a32" stroke="${ink}" stroke-width="5"/><rect x="110" y="62" width="100" height="48" fill="#efdcbc"/>
-      <text x="160" y="94" font-family="Bangers,Impact" font-size="26" text-anchor="middle" fill="#4a0f22">MUMBAI</text><rect x="92" y="150" width="136" height="9" fill="#ffb347"/></g>`,
+      <text x="160" y="94" font-family="Bangers,Impact" font-size="26" text-anchor="middle" fill="#4a0f22">NOTES</text><rect x="92" y="150" width="136" height="9" fill="#ffb347"/></g>`,
     planned:`<g stroke="rgba(255,255,255,.35)" stroke-width="1">${Array.from({length:16},(_,i)=>`<path d="M${i*20} 0 V200"/>`).join('')}${Array.from({length:10},(_,i)=>`<path d="M0 ${i*20} H320"/>`).join('')}</g>
       <rect x="84" y="50" width="152" height="100" rx="10" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="12 9"/>
       <g transform="rotate(-9 160 100)"><rect x="96" y="80" width="128" height="40" fill="none" stroke="#ffd84a" stroke-width="5"/><text x="160" y="111" font-family="Bangers,Impact" font-size="30" text-anchor="middle" fill="#ffd84a">PLANNED</text></g>`};
@@ -1187,7 +1190,7 @@ const ART_COL={match:['#e98a3b','#2f7f86'],research:['#2f6a8a','#ffb347'],code:[
 const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sheetFilter='All';
 function renderSheet(){
-  const places=['All','Liverpool','Mumbai','Planned'];
+  const places=['All','Riverlight Docks','The Necklace','Planned'];
   $('sh-chips').innerHTML=places.map(p=>`<button class="chip" data-f="${p}" aria-pressed="${p===sheetFilter}">${p}</button>`).join('');
   $('sh-grid').innerHTML=CONFIG.projects.map((p,i)=>`<button class="card" data-id="${p.id}" style="--i:${i}" ${sheetFilter!=='All'&&p.place!==sheetFilter?'hidden':''}>
     <span class="cover">${coverArt(p.art,...(ART_COL[p.art]||['#333','#999']))}</span>
@@ -1204,18 +1207,19 @@ function openDetail(id){ const p=CONFIG.projects.find(q=>q.id===id); if(!p) retu
   d.innerHTML=`<span class="cover">${coverArt(p.art,...(ART_COL[p.art]||['#333','#999']))}</span><div class="dt-bd">
     <div class="place">${esc2(p.place)}</div><h3 class="dt-title" style="font-size:40px;margin:6px 0 10px">${esc2(p.title)}</h3><span class="tag ${p.kind}">${esc2(p.status)}</span>
     <h5>What it is</h5><p>${esc2(p.summary)}</p><h5>More</h5><p>${esc2(p.body)}</p>
-    ${p.goto?`<h5>In the world</h5><p>${p.goto==='bench'?'On Marine Drive, inside the purse at the sea-facing bench.':'On the Liverpool waterfront, as a stop you can walk up to.'}</p>`:''}
+    ${p.goto?`<h5>In the world</h5><p>${p.goto==='bench'?'On The Necklace, inside the purse at the sea-facing bench.':'At Riverlight Docks, as a stop you can walk up to.'}</p>`:''}
     <div class="dt-actions">${p.goto?`<button class="go" data-go="${p.goto}">Go there in the world →</button>`:''}<button data-dclose>Back to projects</button></div></div>`;
   d.classList.add('show'); d.querySelector('button').focus({preventScroll:true}); }
 function closeDetail(){ $('detail').classList.remove('show'); }
 $('detail').addEventListener('click',e=>{ if(e.target.closest('[data-dclose]')) closeDetail();
   const g=e.target.closest('[data-go]'); if(g){ closeDetail(); closePanel(); goTo(g.dataset.go); } });
-function goTo(where){ if(where==='bench') wipe('Back on Marine Drive…',()=>enterMumbai(P(121.0,BENCH.th+.03),BENCH.th+Math.PI/2+Math.PI));
-  else { const k=LIV_KIOSKS.find(k=>k.goto===where); wipe(area==='liverpool'?'Over here…':'Meanwhile, in Liverpool…',()=>enterLiverpool(k?k.stand:null)); } }
+function goTo(where){ if(where==='bench') wipe('Back on The Necklace…',()=>enterMumbai(P(121.0,BENCH.th+.03),BENCH.th+Math.PI/2+Math.PI));
+  else { const k=LIV_KIOSKS.find(k=>k.goto===where); wipe(area==='liverpool'?'Over here…':'Meanwhile, at Riverlight Docks…',()=>enterLiverpool(k?k.stand:null)); } }
 renderSheet();
 
-/* ===================== Liverpool waterfront ===================== */
+/* ===================== Riverlight Docks waterfront ===================== */
 let area='mumbai';
+const WB={};
 const LIV=new THREE.Vector3(0,0,-3400), LV=(x,y,z)=>new THREE.Vector3(LIV.x+x,LIV.y+y,LIV.z+z);
 REGIONS.push({rect:true,x0:LIV.x-68,x1:LIV.x+68,z0:LIV.z+1.4,z1:LIV.z+15},{rect:true,x0:LIV.x-8,x1:LIV.x+8,z0:LIV.z+14,z1:LIV.z+24});
 const LIV_KIOSKS=[{id:'pif',x:-44,goto:'liv-pif'},{id:'msc',x:-22,goto:'liv-msc'},{id:'alrahma',x:22,goto:'liv-alrahma'},{id:'payslay',x:44,goto:'liv-payslay'}];
@@ -1229,7 +1233,7 @@ const LIV_KIOSKS=[{id:'pif',x:-44,goto:'liv-pif'},{id:'msc',x:-22,goto:'liv-msc'
   for(const y of [.82,1.05]){ const r=new THREE.Mesh(new THREE.BoxGeometry(176,.06,.06),iron); r.position.copy(LV(0,y,.7)); scene.add(r); }
   // lamps (they also feed the shared light pool)
   const xs=[]; for(let x=-66;x<=66;x+=12) xs.push(x);
-  const im=new THREE.InstancedMesh(lampGeo,iron,xs.length), pools=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),LAMP.poolMat,xs.length);
+  const im=new THREE.InstancedMesh(lampGeo,iron,xs.length); LAMP.ims.push(im); const _p0=0, pools=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),LAMP.poolMat,xs.length);
   xs.forEach((x,i)=>{ const base=LV(x,0,1.2); tmpQ.identity(); tmpM.compose(base,tmpQ,tmpS.set(1,1,1)); im.setMatrixAt(i,tmpM);
     const bulb=LV(x,6.72,2.65); lamps.push({th:0,r:0,yaw:0,bulb,street:true,liv:true});
     const s1=new THREE.Sprite(LAMP.glowMat); s1.position.copy(bulb); s1.scale.setScalar(1.3); scene.add(s1);
@@ -1267,7 +1271,7 @@ const LIV_KIOSKS=[{id:'pif',x:-44,goto:'liv-pif'},{id:'msc',x:-22,goto:'liv-msc'
     c.font='800 112px "Big Shoulders Display", Impact, sans-serif';c.fillText('THE WORKBENCH',w/2,h/2+6);});
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(14,2.3),new THREE.MeshBasicMaterial({map:wtex})); sign.position.set(0,9.1,-7.05); sign.rotation.y=Math.PI; wb.add(sign);
   const wl=new THREE.PointLight('#ffc78a',40,24,1.4); wl.position.set(0,4,-9); wb.add(wl);
-  scene.add(wb);
+  scene.add(wb); WB.group=wb; WB.keep=[glass,sign]; WB.sign=sign;
   // project kiosks along the promenade: comic posters
   LIV_KIOSKS.forEach(k=>{ const p=CONFIG.projects.find(q=>q.id===k.id); const g=new THREE.Group(); g.position.copy(LV(k.x,0,13.4)); g.rotation.y=Math.PI;
     const tex=canvasTex(512,640,(c,w,h)=>{ const [a,b]=ART_COL[p.art]; c.fillStyle=a;c.fillRect(0,0,w,h);
@@ -1283,7 +1287,7 @@ const LIV_KIOSKS=[{id:'pif',x:-44,goto:'liv-pif'},{id:'msc',x:-22,goto:'liv-msc'
     scene.add(g); addCol(g.position,.6); k.stand=LV(k.x,0,10.6); });
   // arrivals sign: fly home
   { const tex=canvasTex(512,220,(c,w,h)=>{c.fillStyle='#ffd23a';c.fillRect(0,0,w,h);c.fillStyle='#111';c.textAlign='center';c.font='800 84px "Big Shoulders Display", Impact, sans-serif';
-      c.fillText('ARRIVALS',w/2,100);c.font='600 34px "DM Sans", sans-serif';c.fillText('Fly back to Mumbai  →',w/2,168);});
+      c.fillText('ARRIVALS',w/2,100);c.font='600 34px "DM Sans", sans-serif';c.fillText('Fly back to The Necklace →',w/2,168);});
     const g=new THREE.Group(); g.position.copy(LV(-62,0,13)); g.rotation.y=Math.PI;
     const b=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.4,.12),[iron,iron,iron,iron,new THREE.MeshBasicMaterial({map:tex}),iron]); b.position.y=2.6; g.add(b);
     const post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.6,8),iron); post.position.y=1.3; g.add(post); scene.add(g); addCol(g.position,.3); }
@@ -1303,18 +1307,18 @@ const LIV_KIOSKS=[{id:'pif',x:-44,goto:'liv-pif'},{id:'msc',x:-22,goto:'liv-msc'
   for(const [x,st] of [[-30,3],[-29.4,5],[30,4]]) addNPC({kind:'lean',at:LV(x,0,1.75),face:Math.PI,style:st,talk:1});
 }
 interactables.push(
-  {id:'workbench',at:LV(0,0,26),r:4.5,label:'Enter The Workbench',fn:()=>openSheet('Liverpool')},
-  {id:'arrivals',at:LV(-62,0,10.6),r:3,label:'Fly back to Mumbai',fn:()=>wipe('Back to Mumbai…',()=>enterMumbai())},
+  {id:'workbench',at:LV(0,0,26),r:4.5,label:'Enter The Workbench',fn:()=>openSheet('Riverlight Docks')},
+  {id:'arrivals',at:LV(-62,0,10.6),r:3,label:'Fly back to The Necklace',fn:()=>wipe('Back to The Necklace…',()=>enterMumbai())},
   ...LIV_KIOSKS.map(k=>({id:'k-'+k.id,at:LV(k.x,0,11),r:2.8,label:'Read: '+CONFIG.projects.find(q=>q.id===k.id).title,fn:()=>openProject(k.id)})));
 function placePlayer(at,yaw){ pl.pos.copy(at); pl.yaw=yaw; pl.speed=pl.anim=0; pl.mode='free'; pl.seq=null; pl.sit=0; notebook.g.visible=false;
   cam.yaw=yaw; cam.shot=null; cam.intro=.6; cam.pos.set(at.x-Math.sin(yaw)*7,4,at.z-Math.cos(yaw)*7); cam.look.set(at.x,1.4,at.z); poseAcc=1; }
 function enterLiverpool(at){ area='liverpool'; visited.liverpool=true; placePlayer(at||LV(-50,0,8),Math.PI/2+.25);
-  document.body.classList.remove('cine'); document.querySelector('#nameplate .kicker').textContent='Liverpool · waterfront';
-  setTimeout(()=>toast('Liverpool.','Control is yours'),700); }
+  document.body.classList.remove('cine'); document.querySelector('#nameplate .kicker').textContent='Riverlight Docks · waterfront';
+  setTimeout(()=>toast('Riverlight Docks.','Control is yours'),700); }
 function enterMumbai(at,yaw){ area='mumbai'; placePlayer(at||P(124.3,TH_SPAWN),yaw??spawnYaw); document.body.classList.remove('cine');
-  document.querySelector('#nameplate .kicker').textContent='Marine Drive · Mumbai'; gateParts.doors.forEach(d=>d.m.position.x=d.s*.81); }
+  document.querySelector('#nameplate .kicker').textContent='The Necklace · bay promenade'; gateParts.doors.forEach(d=>d.m.position.x=d.s*.81); }
 
-/* ===================== the flight: Mumbai → London → Manchester → Liverpool ===================== */
+/* ===================== the flight: The Necklace → Greyfield → Millstone → Riverlight Docks ===================== */
 const cine={on:false,t:0,built:false,flags:{}};
 let activeCam=camera; const CINE_END=25;
 function buildPlane(){
@@ -1348,18 +1352,18 @@ function buildCine(){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(14000,14000).rotateX(-Math.PI/2),toon('#1c2620')); ground.position.y=-.06; S.add(ground);
   const rw=new THREE.Mesh(new THREE.PlaneGeometry(2600,46).rotateX(-Math.PI/2),toon('#2d2b32')); rw.position.set(1200,0,0); S.add(rw);
   { const im=new THREE.InstancedMesh(new THREE.BoxGeometry(14,.03,.8),toon('#ece6d8'),78); for(let i=0;i<78;i++){ tmpM.makeTranslation(i*32,.02,0); im.setMatrixAt(i,tmpM);} S.add(im); }
-  // edge lights: they start as Marine Drive's necklace and straighten into the runway
+  // edge lights: they start as The Necklace's necklace and straighten into the runway
   const N=120; cine.N=N; cine.arc=[]; cine.line=[];
   for(let i=0;i<N;i++){ const sd=i%2?1:-1, u=Math.floor(i/2)/(N/2-1);
     cine.line.push(new THREE.Vector3(u*1900-60,.6,sd*24));
     const th=lerp(-1.1,1.6,u), R=sd>0?330:300; cine.arc.push(new THREE.Vector3(700+Math.sin(th)*R,.6,-260+Math.cos(th)*R)); }
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(N*3),3));
   cine.lights=new THREE.Points(lg,new THREE.PointsMaterial({map:glowTex,color:'#ffc46a',size:14,sizeAttenuation:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})); cine.lights.frustumCulled=false; S.add(cine.lights);
-  // London: city lights around the airport + a sign by the runway
+  // Greyfield: city lights around the airport + a sign by the runway
   { const pts=[]; for(let i=0;i<2600;i++){ const a=Math.random()*6.28, d=200+Math.random()*2400; pts.push(900+Math.cos(a)*d,1+Math.random()*3,Math.sin(a)*d*.8); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
     cine.city=new THREE.Points(g,new THREE.PointsMaterial({color:'#ffd9a0',size:2.2,sizeAttenuation:false,fog:false})); cine.city.visible=false; S.add(cine.city);
-    const tex=canvasTex(1024,200,(c,w,h)=>{c.fillStyle='#161417';c.fillRect(0,0,w,h);c.fillStyle='#ffd23a';c.textAlign='center';c.font='800 120px "Big Shoulders Display", Impact, sans-serif';c.fillText('LONDON HEATHROW',w/2,140);});
+    const tex=canvasTex(1024,200,(c,w,h)=>{c.fillStyle='#161417';c.fillRect(0,0,w,h);c.fillStyle='#ffd23a';c.textAlign='center';c.font='800 120px "Big Shoulders Display", Impact, sans-serif';c.fillText('GREYFIELD AIRPORT',w/2,140);});
     cine.lhr=new THREE.Mesh(new THREE.BoxGeometry(26,5,.4),[toon('#161417'),toon('#161417'),toon('#161417'),toon('#161417'),new THREE.MeshBasicMaterial({map:tex}),toon('#161417')]);
     cine.lhr.position.set(1010,5,-44); cine.lhr.visible=false; S.add(cine.lhr);
     const leg=new THREE.Mesh(new THREE.BoxGeometry(.6,2.5,.6),toon('#333')); leg.position.set(0,-3.7,0); cine.lhr.add(leg); }
@@ -1371,7 +1375,7 @@ function buildCine(){
   cine.plane=buildPlane(); S.add(cine.plane);
   // touchdown smoke
   cine.puffs=[]; for(let i=0;i<14;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#e9e2da',transparent:true,depthWrite:false,opacity:0})); S.add(sp); cine.puffs.push({s:sp,v:new THREE.Vector3(),life:0}); }
-  // Manchester, through the cab window
+  // Millstone, through the cab window
   { const MZ=-5000; const road=new THREE.Mesh(new THREE.PlaneGeometry(800,14).rotateX(-Math.PI/2),toon('#2b2830')); road.position.set(0,.01,MZ); S.add(road);
     const barrier=new THREE.Mesh(new THREE.BoxGeometry(800,.8,.3),toon('#8d8b88')); barrier.position.set(0,.4,MZ+16); S.add(barrier);
     _seed=99; for(let x=-260;x<120;){ const w=14+rand()*18, h=18+rand()*58, d=16, col=['#5a4a52','#6d5a4f','#4a4f62','#7a6656'][(rand()*4)|0];
@@ -1383,13 +1387,13 @@ function buildCine(){
         c.font='800 82px "Big Shoulders Display", Impact, sans-serif';c.fillText(txt,w/2,118);c.font='600 40px "DM Sans", sans-serif';c.fillText(sub,w/2,190);});
       const b=new THREE.Mesh(new THREE.PlaneGeometry(9,4.5),new THREE.MeshBasicMaterial({map:t})); b.position.set(x,5.5,MZ+14); b.rotation.y=Math.PI; S.add(b);
       const p=new THREE.Mesh(new THREE.BoxGeometry(.3,4,.3),toon('#555')); p.position.set(x,2,MZ+14); S.add(p); };
-    sign('MANCHESTER','City centre',-150); sign('M62','Liverpool  →',-20);
+    sign('MILLSTONE','City centre',-150); sign('LONG ROAD','Riverlight Docks →',-20);
     for(let x=-300;x<200;x+=22){ const l=new THREE.Sprite(LAMP.glowMat); l.position.set(x,7,MZ+11); l.scale.setScalar(3); S.add(l); } }
   cine.built=true; }
 function startCine(){ if(!cine.built) buildCine(); if(cine.on) return;
   wipe('Now boarding…',()=>{ pl.seq=null; cam.shot=null; pl.mode='cine'; cine.on=true; cine.t=0; cine.flags={}; activeCam=cine.cam; document.body.classList.add('cine'); }); }
 function endCine(){ if(cine.ending) return; cine.ending=true;
-  wipe('Meanwhile, in Liverpool…',()=>{ cine.on=false; cine.ending=false; activeCam=camera; $('cab').classList.remove('on'); enterLiverpool(); }); }
+  wipe('Meanwhile, at Riverlight Docks…',()=>{ cine.on=false; cine.ending=false; activeCam=camera; $('cab').classList.remove('on'); enterLiverpool(); }); }
 function skipCine(){ endCine(); }
 $('btn-skip').addEventListener('click',skipCine);
 document.querySelectorAll('[data-board]').forEach(b=>b.addEventListener('click',()=>{ closePanel(); setTimeout(startCine,200); }));
@@ -1401,25 +1405,25 @@ function updateCine(dt){
   cine.city.visible=cine.lhr.visible=t>15.5&&t<20; $('cab').classList.toggle('on',t>=20);
   if(t<4.5){ PL.position.set(14,3.1,0); PL.rotation.set(0,0,0); const k=sm(t/4.5);
     C.position.set(lerp(260,-34,k),lerp(120,8,k),lerp(-760,24,k)); C.lookAt(lerp(700,40,k),lerp(-20,2,k),lerp(-120,0,k));
-    once('c1',()=>toast('Mumbai. Boarding.','The necklace becomes a runway')); }
+    once('c1',()=>toast('Boarding.','The Necklace becomes a runway')); }
   else if(t<9.5){ const u=t-4.5, x=14+9.5*u*u, lift=Math.max(0,x-150); PL.position.set(x,3.1+Math.pow(lift,1.35)*.05,0); PL.rotation.set(0,0,Math.min(.2,lift*.0025));
     C.position.set(x-24,5+(PL.position.y-3.1)*.65,28); C.lookAt(x+6,PL.position.y,0); speed=clamp(u/2.5,0,1);
-    once('c2',()=>{ toast('Take-off','Mumbai → London'); audio.whoosh(2); }); if(u>.8) once('b1',()=>bam('VRRROOOM!',PL.position.clone().add(tmpV.set(-12,3,0)),null,0,true)); }
+    once('c2',()=>{ toast('Take-off','The Necklace → Greyfield'); audio.whoosh(2); }); if(u>.8) once('b1',()=>bam('VRRROOOM!',PL.position.clone().add(tmpV.set(-12,3,0)),null,0,true)); }
   else if(t<15.5){ const u=t-9.5; PL.position.set(3000+u*18,1200,0); PL.rotation.set(0,0,0);
     const rx=lerp(-17,3.6,sm(u/4.2)), d=lerp(6.5,4.7,sm((u-3.4)/2)); C.position.set(PL.position.x+rx,1200.7,d); C.lookAt(PL.position.x+rx-.25+(u>4.2?0:1.2),1200.45,0);
-    once('c3',()=>toast('Seat 23A','Somewhere over the Arabian Sea')); if(u>4.6) once('b2',()=>bam('ZZZ…',PL.position.clone().add(tmpV.set(3.6,1.3,2.4)),null,0)); }
+    once('c3',()=>toast('Seat 23A','Somewhere over the sea')); if(u>4.6) once('b2',()=>bam('ZZZ…',PL.position.clone().add(tmpV.set(3.6,1.3,2.4)),null,0)); }
   else if(t<20){ const u=t-15.5, x=640+u*58, y=Math.max(3.1,42-u*10.5); PL.position.set(x,y,0); PL.rotation.set(0,0,y>3.2?.07:.02);
     C.position.set(880,2.6,36); C.lookAt(x,y,0);
-    once('c4',()=>toast('London Heathrow','Touchdown'));
+    once('c4',()=>toast('Greyfield Airport','Touchdown'));
     if(y<=3.1) once('td',()=>{ bam('SCREECH!',PL.position.clone().setY(1),null,0,true); audio.skid(); cine.puffs.forEach(p=>{ p.s.position.copy(PL.position).add(tmpV.set(-1,-2.6,(Math.random()-.5)*14)); p.v.set(-6-Math.random()*6,1+Math.random()*2,(Math.random()-.5)*3); p.life=1.4; }); }); }
   else { const u=t-20; C.position.set(-240+u*34,1.6,-5000); C.lookAt(-240+u*34+3,2.6,-4990); speed=.35;
-    once('c5',()=>toast('Through Manchester','The M62 to Liverpool')); }
+    once('c5',()=>toast('Through Millstone','The Long Road to Riverlight Docks')); }
   for(const p of cine.puffs){ if(p.life<=0){ p.s.material.opacity=0; continue; } p.life-=dt; p.s.position.addScaledVector(p.v,dt); p.s.material.opacity=Math.max(0,p.life/1.4)*.8; p.s.scale.setScalar(2+(1.4-p.life)*5); }
   cine.sky.position.copy(C.position); cine.speed=speed;
   if(t>=CINE_END) endCine(); }
 
 
-/* ===================== weather: monsoon rain / Liverpool drizzle ===================== */
+/* ===================== weather: monsoon rain / Riverlight Docks drizzle ===================== */
 const weather={rain:0,target:0};
 try{ if(localStorage.getItem('md-weather')==='rain') weather.target=weather.rain=1; }catch(e){}
 const RAIN_N=isTouch?1400:3000, rainPos=new Float32Array(RAIN_N*6), drops=[];
@@ -1437,7 +1441,7 @@ function updateRain(dt){ weather.rain=damp(weather.rain,weather.target,.7,dt); r
 $('btn-weather').addEventListener('click',()=>setWeather(weather.target<.5));
 setWeather(weather.target>.5);
 
-/* ===================== birds: crows on Marine Drive, gulls in Liverpool ===================== */
+/* ===================== birds: crows on The Necklace, gulls in Riverlight Docks ===================== */
 function makeBird(kind){ const g=new THREE.Group(); const body=toon(kind==='gull'?'#f1efe9':'#1d1b22'), wing=toon(kind==='gull'?'#9aa1ab':'#141218');
   const b=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),body); b.scale.set(1,.85,1.7); g.add(b);
   const h=new THREE.Mesh(new THREE.SphereGeometry(.058,10,8),body); h.position.set(0,.08,.14); g.add(h);
@@ -1477,6 +1481,23 @@ loadCharacter(MODEL_URL).then(c=>{ if(!c) return; glbHero=c; scene.add(c.root);
   $('standin').textContent='Character: '+MODEL_URL.split('/').pop()+' · '+(c.clips.length?c.clips.length+' animations':'no animations');
   window.__md.glb=c; }).catch(e=>console.warn('character model failed to load',e));
 
+/* ===================== hero props modelled in Blender (tools/blender/build_world.py) ===================== */
+const WORLD_PALETTE={burg:'#7c1e37',cream:'#efe1c8',stone:'#d9cbb3',dark:'#24131d',brass:'#c9a24a',iron:'#1f1b24',wood:'#7c1e37',brick:'#8b3d2e',steel:'#3a3942'};
+const WORLD_GLOW={glow:'#ffc26b',glowwarm:'#ffd9a0'};
+const propMats={}; const propMat=n=>propMats[n]||(propMats[n]=WORLD_GLOW[n]?new THREE.MeshBasicMaterial({color:WORLD_GLOW[n]}):toon(WORLD_PALETTE[n]||'#9a9a9a'));
+const propLoader=new GLTFLoader();
+function loadProp(name,onload){ propLoader.load('./models/world/'+name+'.glb',g=>{
+    g.scene.traverse(o=>{ if(!o.isMesh) return; const n=((o.material&&o.material.name)||'').replace(/\.\d+$/,''); o.material=propMat(n);
+      if(!WORLD_GLOW[n]){ o.castShadow=true; o.receiveShadow=true; } });
+    onload(g.scene); window.__md.props=(window.__md.props||0)+1; },undefined,e=>console.warn('prop',name,e)); }
+const swapIn=(group,keep,model)=>{ group.children.forEach(c=>{ if(c.isMesh&&!(keep||[]).includes(c)) c.visible=false; }); group.add(model); };
+loadProp('departures',m=>swapIn(GATE.group,GATE.keep,m));
+loadProp('bench',m=>swapIn(BENCH.group,[],m));
+loadProp('station',m=>{ swapIn(STATION.group,STATION.keep,m); STATION.board.position.set(0,11.2,-5.62); STATION.led.position.x=STATION.ledPost.position.x=-11.5; });
+loadProp('workbench',m=>{ swapIn(WB.group,WB.keep,m); WB.sign.position.set(0,9.95,-7.3); });
+loadProp('lamp',m=>{ m.updateMatrixWorld(true); const geos=[]; m.traverse(o=>{ if(o.isMesh){ const g=o.geometry.clone(); g.applyMatrix4(o.matrixWorld); geos.push(g); } });
+  const merged=mergeGeos(geos); merged.computeBoundingSphere(); LAMP.ims.forEach(im=>{ im.geometry=merged; }); });
+
 /* ===================== loop ===================== */
 scene.traverse(o=>{ if(!(o.isMesh||o.isInstancedMesh)) return; const m=Array.isArray(o.material)?o.material[0]:o.material;
   if(!m||m.transparent||m.side===THREE.BackSide||o===water||o===sky) return; o.castShadow=true; o.receiveShadow=true; });
@@ -1501,7 +1522,7 @@ function frame(){
   else renderer.render(SC,CM);
 }
 renderer.setAnimationLoop(frame);
-setTimeout(()=>toast('Mumbai. Dusk.','Marine Drive'),500);
+setTimeout(()=>toast('Dusk.','The Necklace'),500);
 
 /* small hook so automated browser tests can read state (no effect on play) */
 window.__md={buildMats,pl,cam,visited,ui,BENCH,GATE,polar,interact:doInteract,cine,startCine,setTime,enterLiverpool,enterMumbai,openProject,get area(){return area;},LV,post,setComic,npcs,TH_C,STATION,cars,
