@@ -318,6 +318,7 @@ function shopfront(g,w,d){ const z=-d/2; const [bg,fg]=SHOP_COLS[(rand()*SHOP_CO
   const aw=new THREE.Mesh(new THREE.BoxGeometry(w*.9,.1,1.5),toon(bg)); aw.position.set(0,3.4,z-.75); aw.rotation.x=-.28; g.add(aw);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*.75,9),1.1),new THREE.MeshBasicMaterial({map:signTex(SHOP_WORDS[(rand()*SHOP_WORDS.length)|0],bg,fg)}));
   sign.position.set(0,4.2,z-.1); sign.rotation.y=Math.PI; g.add(sign); }
+const DECO_RECS=[];
 function building(pos,yaw,w,d,h,col,shop){
   const g=new THREE.Group(); g.position.copy(pos); g.rotation.y=yaw;
   const map=facadeMap.clone(), em=facadeLit.clone(); map.repeat.set(w/30,h/26); em.repeat.copy(map.repeat); map.needsUpdate=em.needsUpdate=true;
@@ -328,8 +329,8 @@ function building(pos,yaw,w,d,h,col,shop){
   if(rand()<.7){ const fin=new THREE.Mesh(new THREE.BoxGeometry(.9,5.5,.9),trim); fin.position.set(0,h+2.6,-d*.25); g.add(fin); }
   for(let y=3.4;y<h-1;y+=3.4*(rand()<.5?1:2)){ const b=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.22,.7),trim); b.position.set(0,y,-d/2-.2); g.add(b); }
   if(rand()<.55){ const cyl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,h-1.5,20),m); cyl.position.set((rand()<.5?-1:1)*w/2,(h-1.5)/2,-d/2+2.4); g.add(cyl); }
-  if(shop) shopfront(g,w,d);
-  scene.add(g); return g;
+  if(shop){ const n0=g.children.length; shopfront(g,w,d); g.children.slice(n0).forEach(c=>c.userData.shop=true); }
+  scene.add(g); DECO_RECS.push({g,pos:pos.clone(),yaw,w,d,h,col}); return g;
 }
 _seed=4242;
 for(let th=TH_V0; th<TH_V1;){ const w=14+rand()*10, h=13+rand()*8, rf=150+rand()*2, d=13+rand()*5, thc=th+w/2/rf, col=decoCols[(rand()*decoCols.length)|0];
@@ -1152,7 +1153,7 @@ function updateTime(dt){ const k=1-Math.exp(-1.5*dt); TC.forEach(c=>todCur[c].le
   const wu=waterMat.uniforms; wu.uDeep.value.copy(T.wDeep); wu.uNear.value.copy(T.wNear); wu.uSky.value.copy(T.wSky); wu.uGlow.value.copy(T.wGlow);
   renderer.toneMappingExposure=T.exposure;
   glowMats.forEach(m=>m.opacity=m.userData.base*Math.min(1,T.lamps)); poolMats.forEach(m=>m.opacity=T.pool);
-  pool.forEach(l=>l.intensity=30*T.lamps); streaks.material.opacity=.75*Math.min(1,T.lamps); buildMats.forEach(m=>m.emissiveIntensity=T.windows);
+  pool.forEach(l=>l.intensity=30*T.lamps); streaks.material.opacity=.75*Math.min(1,T.lamps); buildMats.forEach(m=>m.emissiveIntensity=m.userData.nightOnly?Math.max(0,(T.windows-.3)/.7):T.windows);
   postMat.uniforms.uGrade.value=T.grade; postMat.uniforms.uBloom.value=T.bloom; sunL.shadow.intensity=T.shadow; }
 $('btn-time').addEventListener('click',cycleTime);
 setTime(timeName);
@@ -1556,6 +1557,31 @@ loadProp('station',m=>{ swapIn(STATION.group,STATION.keep,m); STATION.board.posi
 loadProp('workbench',m=>{ swapIn(WB.group,WB.keep,m); WB.sign.position.set(0,9.95,-7.3); });
 loadProp('lamp',m=>{ m.updateMatrixWorld(true); const geos=[]; m.traverse(o=>{ if(o.isMesh){ const g=o.geometry.clone(); g.applyMatrix4(o.matrixWorld); geos.push(g); } });
   const merged=mergeGeos(geos); merged.computeBoundingSphere(); LAMP.ims.forEach(im=>{ im.geometry=merged; }); });
+
+/* ===================== Art Deco frontage modelled in Blender (tools/blender/build_deco.py) ===================== */
+// Each building placed above picks the closest variant; every variant is drawn as instances
+// with the wall tinted per building, so the whole frontage is a few dozen draw calls.
+const DECO_VARIANTS=[{n:'deco_a',w:16,d:14,h:14.9},{n:'deco_b',w:20,d:15,h:18.3},{n:'deco_c',w:14,d:13,h:14.9},{n:'deco_d',w:22,d:16,h:21.7},
+  {n:'deco_e',w:18,d:14,h:18.3},{n:'deco_f',w:26,d:16,h:31.9},{n:'deco_g',w:24,d:16,h:28.5}];
+const DECO_MATS={wall:toon('#ffffff'),trim:toon('#f4ead8'),frame:toon('#efe6d6'),glass:toon('#2c3440'),brass:toon('#c9a24a'),dark:toon('#2a2430'),rail:toon('#3a3942'),
+  glassLit:toon('#2c3440',{emissive:'#ffa94d',emissiveIntensity:1})}; DECO_MATS.glassLit.userData.nightOnly=true; buildMats.push(DECO_MATS.glassLit);
+(function(){
+  DECO_RECS.forEach(r=>{ let best=null,bs=1e9; for(const v of DECO_VARIANTS){ const sc=Math.abs(v.w-r.w)/r.w+.6*Math.abs(v.h-r.h)/r.h+rand()*.12; if(sc<bs){bs=sc;best=v;} }
+    r.v=best; r.s=clamp(r.w/best.w,.85,1.2); });
+  let loaded=0;
+  for(const v of DECO_VARIANTS){ const recs=DECO_RECS.filter(r=>r.v===v); if(!recs.length) continue;
+    const go=(alt)=>propLoader.load('./models/world/'+v.n+(alt?'.gltf.json':'.glb'),g=>{ g.scene.updateMatrixWorld(true);
+      const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
+      g.scene.traverse(o=>{ if(!o.isMesh) return; const name=((o.material&&o.material.name)||'').replace(/\.\d+$/,'');
+        const geo=o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+        const im=new THREE.InstancedMesh(geo,DECO_MATS[name]||DECO_MATS.trim,recs.length); im.castShadow=name==='wall'; im.receiveShadow=true;
+        recs.forEach((r,i)=>{ Q.setFromAxisAngle(up,r.yaw+Math.PI); M.compose(r.pos,Q,S.setScalar(r.s)); im.setMatrixAt(i,M);
+          if(name==='wall') im.setColorAt(i,new THREE.Color(r.col)); });
+        im.computeBoundingSphere(); scene.add(im); });
+      recs.forEach(r=>{ const shift=(r.d-r.v.d*r.s)/2; r.g.children.forEach(c=>{ if(c.userData.shop) c.position.z+=shift; else c.visible=false; }); });
+      window.__md.deco=(window.__md.deco||0)+1; },undefined,e=>{ if(!alt) go(true); else console.warn('deco',v.n,e); });
+    go(false); }
+})();
 
 /* ===================== loop ===================== */
 scene.traverse(o=>{ if(!(o.isMesh||o.isInstancedMesh)) return; const m=Array.isArray(o.material)?o.material[0]:o.material;

@@ -27,3 +27,10 @@
 - [ ] Performance pass for mid-range phones (quality setting, lighter shadows and bloom)
 - [ ] Optional: pre-rendered flight footage (Higgsfield or similar) once the likeness exists,
       with model, clip length, attempts and total cost agreed before anything is generated
+
+## World rebuild in Blender (in progress, Dec 2026)
+1. Done: The Necklace's Art Deco frontage (`tools/blender/build_deco.py`, 7 original variants, drawn as instances).
+2. Next: the promenade (sea wall, breakwater blocks, railings, palms).
+3. Gatehouse Station street and the shops.
+4. Greyfield Airport, the plane and the cab.
+5. Riverlight Docks: warehouses, quays, and an original red-brick clock-tower building.
