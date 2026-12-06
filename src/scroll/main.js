@@ -140,7 +140,7 @@ function initAudio() { try { const ac = new (window.AudioContext || window.webki
   const eg = ac.createGain(); eg.gain.value = 0; const ef = ac.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 380; ef.connect(eg); eg.connect(master);
   audio.osc = [55, 55.7, 110.3].map((f, i) => { const o = ac.createOscillator(); o.type = i === 2 ? 'square' : 'sawtooth'; o.frequency.value = f; const g = ac.createGain(); g.gain.value = i === 2 ? .15 : .5; o.connect(g); g.connect(ef); o.start(); return o; });
   audio.eng = eg; audio.ef = ef; } catch (e) { audio.ctx = null; } }
-$('btn-sound').addEventListener('click', () => { audio.on = !audio.on; $('btn-sound').textContent = audio.on ? 'Sound on' : 'Sound off'; $('btn-sound').setAttribute('aria-pressed', audio.on);
+$('btn-sound').addEventListener('click', () => { audio.on = !audio.on; $('btn-sound').textContent = audio.on ? 'Sound on' : 'Sound off';
   if (audio.master) audio.master.gain.value = audio.on ? .7 : 0; });
 
 /* ---------------- start ---------------- */
@@ -151,9 +151,10 @@ $('start').addEventListener('click', () => { S.started = true; document.body.cla
 /* ---------------- brush-stroke transition ---------------- */
 const brush = $('brush'), bctx = brush.getContext('2d');
 const strokes = Array.from({ length: 16 }, (_, i) => ({ y: (i + .5) / 16, a: (Math.random() - .5) * .35, w: .13 + Math.random() * .06, d: i % 2 ? 1 : -1, j: Math.random() }));
-let lastCover = -1;
+let lastCover = -1; const reduceMotionBrush = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawBrush(c) {
   if (c === lastCover) return; lastCover = c;
+  if (reduceMotionBrush) { brush.style.opacity = c > 0 ? Math.min(1, c * 1.1) : 0; if (c > 0) { brush.width = brush.height = 1; bctx.fillStyle = '#f6ead9'; bctx.fillRect(0, 0, 1, 1); } return; }
   brush.style.opacity = c > 0 ? 1 : 0; if (c <= 0) return;
   const W = brush.width = Math.round(innerWidth * Math.min(devicePixelRatio, 1.5)), H = brush.height = Math.round(innerHeight * Math.min(devicePixelRatio, 1.5));
   bctx.clearRect(0, 0, W, H); bctx.lineCap = 'round'; const n = strokes.length;
@@ -166,9 +167,10 @@ function drawBrush(c) {
 
 /* ---------------- titles + cards ---------------- */
 const titleEls = {}; document.querySelectorAll('#titles .title').forEach(el => { titleEls[el.dataset.t] = el; });
-function setTitle(el, k) { el.style.opacity = k; el.style.transform = `translate(-50%, calc(-50% + ${(1 - k) * 20}px))`; }
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setTitle(el, k) { el.style.opacity = k; el.style.transform = reduceMotion ? 'translate(-50%, -50%)' : `translate(-50%, calc(-50% + ${(1 - k) * 20}px))`; }
 const card = $('card'); let cardKey = null;
-function showCard(key) { if (key === cardKey) return; cardKey = key; if (!key) { card.hidden = true; return; }
+function showCard(key) { if (key === cardKey) return; cardKey = key; if (!key) { card.hidden = true; card.inert = true; return; }
   let kicker = '', title = '', body = '', actions = '';
   if (key === 'about') { kicker = 'About me'; title = "Hi, I'm Siddique";
     body = `<p>I'm an <b>AI Engineer</b> from Mumbai, and I work as a full stack and software engineer too.</p>
@@ -181,9 +183,9 @@ function showCard(key) { if (key === cardKey) return; cardKey = key; if (!key) {
   else if (key.startsWith('road:')) { const r = CONTENT.roadmap[+key.slice(5)]; kicker = 'Roadmap · ' + r.kicker; title = r.title; body = `<p>${r.body}</p><p class="chip">${r.status}</p>`; }
   else if (key === 'end') { kicker = 'Thanks for riding along'; title = 'Siddique Sayed'; body = `<p><b>AI Engineer</b> · Full Stack Engineer · Software Engineer</p><p>Mumbai → Liverpool, and what comes next.</p>`;
     actions = `<a class="btn primary" href="./play.html?projects=1">View projects</a><a class="btn" href="./play.html">Free roam</a><button class="btn" id="btn-replay">Replay</button>`; }
-  $('card-kicker').textContent = kicker; $('card-title').textContent = title; $('card-body').innerHTML = body; $('card-actions').innerHTML = actions;
+  $('card-meta').textContent = kicker; $('card-title').textContent = title; $('card-body').innerHTML = body; $('card-actions').innerHTML = actions;
   const rp = $('btn-replay'); if (rp) rp.onclick = () => { S.target = 0; };
-  card.hidden = false; }
+  card.classList.toggle('end', key === 'end'); card.hidden = false; card.inert = false; }
 
 /* ---------------- camera shots ---------------- */
 function cameraFor(ch, q, arg) { const BL = .035; const pos = V(), look = V(); let w = 0;

@@ -116,7 +116,8 @@ export function buildMumbai(scene, ctx) {
     { from: .6, to: .78, f: c => ({ pos: c.pos.clone().addScaledVector(c.fwd, -24).addScaledVector(seaSide(c), 22).setY(26), look: c.pos.clone().addScaledVector(c.fwd, 30) }) },
     { from: .78, to: .9, f: c => ({ pos: c.pos.clone().addScaledVector(c.fwd, -10).setY(4), look: GATE_POS.clone().setY(12) }) },
     { from: .9, to: 2, f: c => { const tg = GATE_POS.clone().sub(c.pos).setY(0).normalize(), pp = V(tg.z, 0, -tg.x);
-        return { pos: c.pos.clone().addScaledVector(tg, -13).addScaledVector(pp, 3.2).setY(2.6), look: c.pos.clone().addScaledVector(tg, 9).addScaledVector(pp, -2.5).setY(4.2) }; } },
+        const nar = clamp(1.6 - innerWidth / innerHeight, 0, 1); // portrait screens pull back so the whole word fits
+        return { pos: c.pos.clone().addScaledVector(tg, -16 - nar * 14).addScaledVector(pp, 2.6 + nar * 2).setY(3 + nar * 3), look: c.pos.clone().addScaledVector(tg, 9).addScaledVector(pp, .4 + nar * 3.4).setY(4.4) }; } },
   ];
 
   return {

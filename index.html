@@ -13,9 +13,9 @@
 <!-- start screen -->
 <section id="intro">
   <div class="intro-in">
-    <p class="kicker">A journey from Mumbai to Liverpool</p>
     <h1>Siddique Sayed</h1>
     <p class="role">AI Engineer <span>· Full Stack Engineer · Software Engineer</span></p>
+    <p class="lede">A journey from Mumbai to Liverpool, told by scrolling.</p>
     <button id="start" disabled><span id="start-label">Loading <b id="load-pct">0</b>%</span></button>
     <p class="hint">Best with sound on · scroll, swipe or use the arrow keys</p>
   </div>
@@ -24,19 +24,19 @@
 <!-- in-world titles -->
 <div id="titles" aria-live="polite">
   <div class="title t-name" data-t="name"><h2>Siddique&nbsp;Sayed</h2><p>AI Engineer</p></div>
-  <div class="title" data-t="mumbai"><p class="small">Chapter one</p><h2>Mumbai</h2><p>Marine Drive at golden hour</p></div>
-  <div class="title" data-t="flight"><p class="small">Chapter two</p><h2>The flight</h2><p>Mumbai → Liverpool</p></div>
-  <div class="title" data-t="seat"><p class="small">Seat 23A</p><h2>Somewhere over the sea</h2></div>
-  <div class="title" data-t="liverpool"><p class="small">Chapter three</p><h2>Liverpool</h2><p>The Pier Head and the University</p></div>
-  <div class="title" data-t="work"><p class="small">Chapter four</p><h2>My work</h2><p>Albert Dock at dusk</p></div>
-  <div class="title" data-t="roadmap"><p class="small">Chapter five</p><h2>What's next</h2><p>The waterfront at night</p></div>
+  <div class="title" data-t="mumbai"><h2>Mumbai</h2><p><span>Chapter one</span> Marine Drive at golden hour</p></div>
+  <div class="title" data-t="flight"><h2>The flight</h2><p><span>Chapter two</span> Mumbai to Liverpool</p></div>
+  <div class="title" data-t="seat"><h2>Somewhere over the sea</h2><p><span>Seat 23A</span></p></div>
+  <div class="title" data-t="liverpool"><h2>Liverpool</h2><p><span>Chapter three</span> The Pier Head and the University</p></div>
+  <div class="title" data-t="work"><h2>My work</h2><p><span>Chapter four</span> Albert Dock at dusk</p></div>
+  <div class="title" data-t="roadmap"><h2>What's next</h2><p><span>Chapter five</span> The waterfront at night</p></div>
 </div>
 <canvas id="brush" aria-hidden="true"></canvas>
 
 <!-- glass card -->
-<article id="card" class="card" hidden>
-  <p class="small" id="card-kicker"></p>
+<article id="card" class="card" hidden inert aria-labelledby="card-title">
   <h3 id="card-title"></h3>
+  <p class="meta" id="card-meta"></p>
   <div id="card-body"></div>
   <div class="card-actions" id="card-actions"></div>
 </article>
@@ -46,12 +46,12 @@
   <a class="brand" href="./">Siddique Sayed <span>AI Engineer</span></a>
   <nav>
     <a class="btn primary" href="./play.html?projects=1">View projects</a>
-    <button class="btn" id="btn-sound" aria-pressed="true">Sound on</button>
-    <a class="btn" href="./play.html">Free roam</a>
+    <button class="btn" id="btn-sound">Sound on</button>
+    <a class="btn opt" href="./play.html">Free roam</a>
   </nav>
 </header>
 <div id="progress"><i id="progress-bar"></i><span id="chapter-label">Mumbai</span></div>
-<p id="scroll-cue">Scroll to begin the journey</p>
+<p id="scroll-cue">Scroll to begin the journey <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
 
 <script type="module" src="/src/scroll/main.js"></script>
 </body>
