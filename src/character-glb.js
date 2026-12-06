@@ -1,5 +1,6 @@
-// Real character slot.
-// Drop a rigged, animated GLB at public/models/siddique.glb and it replaces the stand-in.
+// Clip-driven character slot (for outside models such as a Mixamo export, loaded with ?model=).
+// Siddique's own model (tools/blender/build_character.py) does not use this: it binds to the
+// game's procedural joints instead (bindRig in main.js).
 // Clips are matched by name (case-insensitive), so Mixamo exports work as they are:
 //   idle · walk · run · wave · sit
 // Any clip that's missing falls back to idle. See docs/CHARACTER-PIPELINE.md.
@@ -20,7 +21,11 @@ export async function loadCharacter(url, { height = 1.63 } = {}) {
     if (!head.ok || (head.headers.get('content-type') || '').includes('text/html')) return null;
   } catch (e) { return null; }
 
-  const gltf = await new GLTFLoader().loadAsync(url);
+  return characterFromGLTF(await new GLTFLoader().loadAsync(url), { height });
+}
+
+// Build the clip-driven character from an already-loaded glTF.
+export function characterFromGLTF(gltf, { height = 1.63 } = {}) {
   const model = gltf.scene;
   model.traverse(o => { if (o.isMesh || o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
 

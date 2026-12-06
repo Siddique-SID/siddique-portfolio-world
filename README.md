@@ -31,11 +31,11 @@ Pages and Vercel all work with `dist/`).
 ```
 index.html               page markup (HUD, panels, portfolio sheet)
 src/main.js              the world: scenes, controller, camera, flight, Riverlight Docks
-src/character-glb.js     slot for the real character model (GLB + Mixamo clips)
+src/character-glb.js     clip-driven slot for outside models (GLB + Mixamo clips)
 src/styles.css           HUD and portfolio styles
-public/models/           drop siddique.glb here (see docs/CHARACTER-PIPELINE.md)
+public/models/           siddique.glb (his Blender-built character) and world/ props
+tools/blender/           build_character.py (him) and build_world.py (props); tools/glb_to_gltf_json.py
 public/audio/            drop real recordings here (see docs/SOUND.md)
-tools/blender/           Blender scripts that build the hero props (public/models/world/*.glb)
 docs/                    photo shot list, character, sound, roadmap
 ```
 

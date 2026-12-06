@@ -1,5 +1,9 @@
 # Photo shot list for the 3D likeness
 
+> Status: the first character model was built from the photos Siddique shared in chat (Dec 2026).
+> The photos are not stored in this repo. More shots from this list (especially the A-pose and
+> profiles) would help refine the likeness.
+
 Shoot on a phone in soft, even daylight (an overcast day or open shade, not direct sun). Use a plain wall behind you and keep the phone at chest height, 2–3 m away.
 
 ## Full body (natural relaxed pose, arms slightly away from the body)

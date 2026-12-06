@@ -5,7 +5,7 @@ import '@fontsource/dm-sans/400';
 import '@fontsource/dm-sans/600';
 import '@fontsource/bangers/400';
 import './styles.css';
-import { loadCharacter, driveCharacter } from './character-glb.js';
+import { characterFromGLTF, driveCharacter } from './character-glb.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* =====================================================================
@@ -34,8 +34,8 @@ const CONFIG = {
   ],
   character: { keepPurseWithModel: true, // keep the stand-in purse if your model has none
     // stand-in colours, easy to tune once a photo reference arrives
-    skin: '#9a674a', hair: '#1c1310', beard: '#2b1c13', shirt: '#ece2cf', trousers: '#2f2d3a',
-    shoe: '#f1ebe1', leather: '#7d4a28', leatherDark: '#5b321a', strap: '#6a3d20',
+    skin: '#a8714f', hair: '#151012', beard: '#1d1512', shirt: '#211f24', trousers: '#6b6d58',
+    shoe: '#eeeeea', leather: '#7d4a28', leatherDark: '#5b321a', strap: '#6a3d20',
   },
 };
 
@@ -574,7 +574,7 @@ function buildCharacter(){
     J.chest.add(new THREE.Mesh(new THREE.TubeGeometry(front,24,.011,5),M.strap), new THREE.Mesh(new THREE.TubeGeometry(back,24,.011,5),M.strap)); }
   // arms
   for(const [k,s] of [['L',1],['R',-1]]){
-    const sh=J['sh'+k]=grp(J.chest,s*.205,.19,0);
+    const sh=J['sh'+k]=grp(J.chest,s*.215,.19,0);
     const ua=mk(new THREE.CapsuleGeometry(.052,.17,4,10),M.shirt,0,-.13,0); sh.add(ol(ua,1.07));
     const el=J['el'+k]=grp(sh,0,-.27,0);
     el.add(mk(new THREE.CylinderGeometry(.053,.05,.05,10),M.shirt,0,-.005,0));
@@ -604,6 +604,8 @@ function buildCharacter(){
   return {root,J};
 }
 const hero=buildCharacter(); scene.add(hero.root);
+// rest pose of every joint, used to bind the Blender-built mesh to this skeleton
+const REST=new Map(); for(const [k,o] of Object.entries(hero.J)) if(o.isGroup) REST.set(k,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()});
 const blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false}));
 scene.add(blob);
 
@@ -1340,7 +1342,10 @@ function buildPlane(){
   // seat 23A: the window with Siddique in it
   const win=new THREE.Group(); win.position.set(3.25,.42,2.03); g.add(win);
   const cabin=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.15),new THREE.MeshBasicMaterial({color:'#ffcf8f'})); win.add(cabin);
-  const head=hero.J.head.clone(true); head.position.set(-.04,-.2,.06); head.scale.setScalar(1.25); head.rotation.set(0,-.35,0); win.add(head);
+  { const hood=toon('#211f24'); const sh=new THREE.Mesh(new THREE.SphereGeometry(.5,24,14),hood); sh.scale.set(.62,.34,.42); sh.position.set(-.04,-.6,-.02); win.add(sh);
+    const nk=new THREE.Mesh(new THREE.CylinderGeometry(.062,.068,.2,14),toon('#a8714f')); nk.position.set(-.04,-.34,.04); win.add(nk);
+    const col=new THREE.Mesh(new THREE.TorusGeometry(.1,.035,8,20),hood); col.rotation.x=Math.PI/2; col.position.set(-.04,-.42,.03); win.add(col); }
+  const head=(windowHead||hero.J.head).clone(true); head.position.set(-.04,-.2,.06); head.scale.setScalar(1.25); head.rotation.set(0,-.35,0); win.add(head);
   const frameM=toon('#d9d4cc'); for(const [w,h,x,y] of [[1.15,.12,0,.6],[1.15,.12,0,-.6],[.12,1.3,.54,0],[.12,1.3,-.54,0]]){ const f=new THREE.Mesh(new THREE.BoxGeometry(w,h,.34),frameM); f.position.set(x,y,.14); win.add(f); }
   const fl=new THREE.PointLight('#ffd9a8',6,3,1.2); fl.position.set(.2,.2,.9); win.add(fl);
   cine.face=head; return g; }
@@ -1472,14 +1477,68 @@ async function loadSoundFiles(){ if(!audio.ctx||audio.filesTried) return; audio.
     const s=audio.ctx.createBufferSource(); s.buffer=buf; s.loop=true; const g=audio.ctx.createGain(); g.gain.value=0; s.connect(g); g.connect(audio.master); s.start(); audio['file_'+f.slot]=g; }catch(e){} } }
 audio.caw=k=>burst({dur:k==='crow'?.22:.35,f0:k==='crow'?900:2600,f1:k==='crow'?500:1800,vol:.05,q:6});
 
-/* ===================== real character slot (public/models/siddique.glb) ===================== */
-let glbHero=null;
-const MODEL_URL=new URLSearchParams(location.search).get('model')||'./models/siddique.glb';
-loadCharacter(MODEL_URL).then(c=>{ if(!c) return; glbHero=c; scene.add(c.root);
+/* ===================== real character (public/models/siddique.glb, built by tools/blender/build_character.py) ===================== */
+// Siddique's own model is rigged with this game's joint names, so it binds straight to the
+// procedural skeleton above and keeps every move (walk, run, wave, sit, purse handling).
+// Any other rigged GLB (e.g. a Mixamo export, via ?model=) falls back to its own animation clips.
+let glbHero=null, windowHead=null;
+const CHAR_PALETTE={skin:'#a8714f',hair:'#2b211c',hairFade:'#3b2c25',brow:'#1d1512',beard:'#221814',beardFade:'#5a3f31',hoodie:'#211f24',hoodieDark:'#18171b',logo:'#e9e6df',trousers:'#6b6d58',
+  shoe:'#eeeeea',shoeAccent:'#c9ccc8',sole:'#f7f6f1',soleAccent:'#9aa2a3',collar:'#5d6366',lace:'#d9dad5',lip:'#7d4a3d',
+  frame:'#56684a',rivet:'#dfe3e6',silver:'#8d949c',cushion:'#2a2a2f',strap:'#6a3d20'};
+const CHAR_BASIC={eyeWhite:'#efe9e0',iris:'#1a0f0b',glint:'#ffffff'};
+const charMats={};
+function charMaterial(name){ name=(name||'').replace(/\.\d+$/,''); if(charMats[name]) return charMats[name];
+  let m; if(name==='lens') m=new THREE.MeshBasicMaterial({color:'#d8efe6',transparent:true,opacity:.13,depthWrite:false});
+  else if(CHAR_BASIC[name]) m=new THREE.MeshBasicMaterial({color:CHAR_BASIC[name]});
+  else m=toon(CHAR_PALETTE[name]||'#888888');
+  return charMats[name]=m; }
+const HULL_SKIP=new Set(['lens','glint','iris','eyeWhite','lace','rivet','lip','logo']);
+const hullMat=new THREE.MeshBasicMaterial({color:'#170911',side:THREE.BackSide});
+hullMat.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed = vec3( position ) + normal * 0.0062;'); };
+function bindRig(gltf){
+  const skinned=[]; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o=>{ if(o.isSkinnedMesh) skinned.push(o); });
+  if(!skinned.length||!skinned[0].skeleton.bones.every(b=>J[b.name]&&REST.has(b.name))) return null;
+  // put the joints in their rest pose while binding
+  const saved=[...REST.keys()].map(k=>[k,J[k].position.clone(),J[k].quaternion.clone(),J[k].scale.clone()]);
+  const rp=hero.root.position.clone(), rq=hero.root.quaternion.clone();
+  REST.forEach((r,k)=>{ J[k].position.copy(r.p); J[k].quaternion.copy(r.q); J[k].scale.copy(r.s); });
+  hero.root.position.set(0,0,0); hero.root.quaternion.identity();
   hero.root.traverse(o=>{ if(o.isMesh) o.visible=false; });
   if(CONFIG.character.keepPurseWithModel!==false) J.purse.traverse(o=>{ if(o.isMesh) o.visible=true; });
-  $('standin').textContent='Character: '+MODEL_URL.split('/').pop()+' · '+(c.clips.length?c.clips.length+' animations':'no animations');
-  window.__md.glb=c; }).catch(e=>console.warn('character model failed to load',e));
+  const rig=new THREE.Group(); rig.name='SiddiqueRig'; hero.root.add(rig); hero.root.updateMatrixWorld(true);
+  const sk=new THREE.Skeleton(skinned[0].skeleton.bones.map(b=>J[b.name]));
+  for(const m of skinned){
+    const geo=m.geometry.clone(); geo.applyMatrix4(m.matrixWorld);
+    const name=(m.material.name||'').replace(/\.\d+$/,'');
+    const sm=new THREE.SkinnedMesh(geo,charMaterial(name)); sm.castShadow=true; sm.receiveShadow=false; // no self-shadow stair-steps on the face sm.frustumCulled=false;
+    rig.add(sm); sm.bind(sk,rig.matrixWorld);
+    if(!HULL_SKIP.has(name)){ const h=new THREE.SkinnedMesh(geo,hullMat); h.frustumCulled=false; rig.add(h); h.bind(sk,rig.matrixWorld); } }
+  saved.forEach(([k,p,q,s])=>{ J[k].position.copy(p); J[k].quaternion.copy(q); J[k].scale.copy(s); });
+  hero.root.position.copy(rp); hero.root.quaternion.copy(rq); hero.root.updateMatrixWorld(true);
+  return {rig,skeleton:sk,meshes:skinned.length};
+}
+function prepWindowHead(gltf){ const src=gltf.scene.getObjectByName('WindowHead'); if(!src) return null;
+  const g=new THREE.Group(); src.updateMatrixWorld(true);
+  const add=m=>{ const geo=m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); const n=(m.material.name||'').replace(/\.\d+$/,'');
+    g.add(new THREE.Mesh(geo,charMaterial(n))); if(!HULL_SKIP.has(n)) g.add(new THREE.Mesh(geo,hullMat)); };
+  src.traverse(o=>{ if(o.isMesh) add(o); }); return g; }
+function setWindowFace(){ if(!cine.face||!windowHead) return; const old=cine.face, f=windowHead.clone(true);
+  f.position.copy(old.position); f.rotation.copy(old.rotation); f.scale.copy(old.scale); old.parent.add(f); old.parent.remove(old); cine.face=f; }
+const MODEL_URL=new URLSearchParams(location.search).get('model');
+(async()=>{
+  const urls=MODEL_URL?[MODEL_URL]:['./models/siddique.glb','./models/siddique.gltf.json'];
+  let gltf=null, used=null; for(const u of urls){ try{ gltf=await new GLTFLoader().loadAsync(u); used=u; break; }catch(e){} }
+  if(!gltf) return;
+  const rig=bindRig(gltf);
+  if(rig){ windowHead=prepWindowHead(gltf); setWindowFace();
+    $('standin').textContent='Character: Siddique · Blender model on the game rig';
+    window.__md.glb={rig:true,url:used,meshes:rig.meshes,mats:charMats,group:rig.rig}; return; }
+  const c=characterFromGLTF(gltf); glbHero=c; scene.add(c.root);
+  hero.root.traverse(o=>{ if(o.isMesh) o.visible=false; });
+  if(CONFIG.character.keepPurseWithModel!==false) J.purse.traverse(o=>{ if(o.isMesh) o.visible=true; });
+  $('standin').textContent='Character: '+used.split('/').pop()+' · '+(c.clips.length?c.clips.length+' animations':'no animations');
+  window.__md.glb=c;
+})().catch(e=>console.warn('character model failed to load',e));
 
 /* ===================== hero props modelled in Blender (tools/blender/build_world.py) ===================== */
 const WORLD_PALETTE={burg:'#7c1e37',cream:'#efe1c8',stone:'#d9cbb3',dark:'#24131d',brass:'#c9a24a',iron:'#1f1b24',wood:'#7c1e37',brick:'#8b3d2e',steel:'#3a3942'};
@@ -1528,6 +1587,7 @@ setTimeout(()=>toast('Dusk.','The Necklace'),500);
 window.__md={buildMats,pl,cam,visited,ui,BENCH,GATE,polar,interact:doInteract,cine,startCine,setTime,enterLiverpool,enterMumbai,openProject,get area(){return area;},LV,post,setComic,npcs,TH_C,STATION,cars,
   pose(){ poseCharacter(1/12); poseNPCs(elapsed); },
   portrait(){ const f=new THREE.Vector3(Math.sin(pl.yaw),0,Math.cos(pl.yaw)); cam.shot={pos:pl.pos.clone().addScaledVector(f,1.25).add(new THREE.Vector3(f.z*.35,1.52,-f.x*.35)),look:pl.pos.clone().setY(1.38)}; },
+  orbit(d,a,h,lh){ const y=pl.yaw+a; cam.shot={pos:pl.pos.clone().add(new THREE.Vector3(Math.sin(y)*d,h,Math.cos(y)*d)),look:pl.pos.clone().setY(lh)}; },
   freeCam(){ cam.shot=null; },
   advance(sec){ window.__mdManual=true; const n=Math.round(sec*60); for(let i=0;i<n;i++) step(1/60); },
   get info(){ const p=polar(pl.pos); return {x:+pl.pos.x.toFixed(2),z:+pl.pos.z.toFixed(2),r:+p.r.toFixed(3),th:+p.th.toFixed(4),mode:pl.mode,speed:+pl.anim.toFixed(2),
