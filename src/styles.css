@@ -177,6 +177,10 @@
   }
 
   /* ---------- time of day button ---------- */
+  #btn-weather{position:fixed;right:max(18px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 206px);padding:7px 12px;border-radius:999px;
+    font-size:12.5px;font-weight:600;border:1.5px solid rgba(255,212,143,.55);background:rgba(23,11,20,.68);color:var(--cream)}
+  body.cine #btn-weather{opacity:0;pointer-events:none}
+  @media (max-width:720px){ #btn-weather{top:calc(max(12px,env(safe-area-inset-top)) + 204px);right:12px} }
   #btn-time{position:fixed;right:max(18px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 168px);padding:7px 12px;border-radius:999px;
     font-size:12.5px;font-weight:600;border:1.5px solid rgba(255,212,143,.55);background:rgba(23,11,20,.68);color:var(--cream)}
   #btn-skip{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:none;padding:12px 18px;border-radius:999px;
